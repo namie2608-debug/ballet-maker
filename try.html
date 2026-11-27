@@ -337,26 +337,26 @@
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + 0.24);
-      } catch (err) {
-        // 忽略瀏覽器音效限制錯誤
-      }
-    }
-
-    // 音樂淡出停止（第三次完成敬禮時使用）
-    function fadeOutMusic() {
+    // 音樂 6 秒漸弱淡出停止（第三次完成敬禮時使用）
+    function fadeOutMusic(durationMs = 6000) {
       if (fadeIntervalId) clearInterval(fadeIntervalId);
       if (useFallbackSynth || bgMusic.paused) return;
 
+      const startVolume = bgMusic.volume;
+      const startTime = performance.now();
+
       fadeIntervalId = setInterval(() => {
-        if (bgMusic.volume > 0.08) {
-          bgMusic.volume = Math.max(0, bgMusic.volume - 0.08);
-        } else {
+        const elapsed = performance.now() - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        bgMusic.volume = Math.max(0, startVolume * (1 - progress));
+
+        if (progress >= 1) {
           clearInterval(fadeIntervalId);
           fadeIntervalId = null;
           bgMusic.pause();
           bgMusic.volume = 1.0;
         }
-      }, 60);
+      }, 50);
     }
 
     // ==========================================
