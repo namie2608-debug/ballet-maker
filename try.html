@@ -67,14 +67,14 @@
         </div>
       </div>
 
+      <!-- 第 2 次練習提醒橫幅（獨立置於畫布上方，確保不被裁切也不遮擋舞者高舉手位） -->
+      <div id="round2Banner" class="hidden w-full mt-3 bg-amber-500 text-slate-950 px-4 py-2.5 rounded-xl shadow-lg border-2 border-amber-200 text-center font-black text-xs md:text-sm animate-gentle-pulse">
+        ⚠️ 第 2 次重複：注意記住順序，下一次即將要靠自己記動作！
+      </div>
+
       <!-- Canvas 舞者畫布與各回合提示遮罩 -->
       <div id="canvasWrapper" class="relative w-full flex justify-center my-3 overflow-hidden rounded-xl">
         <canvas id="dancerCanvas" class="w-full max-w-[520px] h-[420px] rounded-xl bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 border border-slate-700/60"></canvas>
-
-        <!-- 第 2 次練習提醒橫幅（不遮擋舞者動作） -->
-        <div id="round2Banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-[480px] bg-amber-500/95 text-slate-950 px-4 py-2.5 rounded-xl shadow-lg border-2 border-amber-200 text-center font-black text-xs md:text-sm animate-gentle-pulse z-10">
-          ⚠️ 第 2 次重複：注意記住順序，下一次即將要靠自己記動作！
-        </div>
 
         <!-- 第 3 次盲測遮罩（隱藏舞者動作，只保留音樂與節拍） -->
         <div id="round3Mask" class="hidden absolute inset-0 max-w-[520px] mx-auto rounded-xl bg-slate-950/95 border border-indigo-500/50 flex flex-col items-center justify-center text-center p-6 z-20 backdrop-blur-md">
