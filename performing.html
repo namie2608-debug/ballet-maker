@@ -138,7 +138,7 @@
                     <h1 class="font-serif font-bold text-base sm:text-xl gold-gradient tracking-wide">
                         《胡桃鉗》士兵進行曲｜小組測驗全流程導航器
                     </h1>
-                    <p class="text-[11px] sm:text-xs text-stone-400">一眼看懂 7 個八拍完整流程・動畫拆解動作・小組自訂編排</p>
+                    <p class="text-[11px] sm:text-xs text-stone-400">預備4拍直接接手部運行・完整6個八拍＋定格3秒敬禮</p>
                 </div>
             </div>
 
@@ -167,14 +167,14 @@
                 <div class="flex items-center gap-2">
                     <span class="text-lg">🗺️</span>
                     <h2 class="font-serif font-bold text-base sm:text-lg text-gold-300">
-                        測驗全流程路線圖（點擊任一階段，下方舞台立即示範該段動作！）
+                        測驗全流程路線圖（預備 4 拍後直接接手部運行，點擊任一階段立即示範！）
                     </h2>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="startFullRunThrough()" id="btnFullRun"
                         class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
                         <span>▶️</span>
-                        <span>倒數4拍＋連播完整測驗（7×8拍）</span>
+                        <span>倒數4拍＋連播完整測驗（6×8拍＋Ending）</span>
                     </button>
                 </div>
             </div>
@@ -361,10 +361,10 @@
                     </div>
 
                     <!-- 1. Part 1：手部運行 Port de bras（1×8 拍） -->
-                    <div onclick="selectStageSection(1)" class="inset-well rounded-xl p-3.5 space-y-2.5 cursor-pointer hover:border-gold-400/50 transition">
+                    <div onclick="selectStageSection(0)" class="inset-well rounded-xl p-3.5 space-y-2.5 cursor-pointer hover:border-gold-400/50 transition">
                         <div class="flex items-center justify-between">
                             <span class="text-xs sm:text-sm font-bold text-gold-300">
-                                👐 【Part 1】手部運行 Port de bras（1×8 拍｜每 2 拍換一個）
+                                👐 【Part 1】手部運行 Port de bras（1×8 拍｜倒數4拍後直接開始）
                             </span>
                             <span class="text-[10px] px-2 py-0.5 rounded bg-crimson-600/80 text-white font-bold">點此看示範</span>
                         </div>
@@ -374,7 +374,7 @@
                     </div>
 
                     <!-- 2. Part 2：腿部動作 Passé & À La Seconde（1×8 拍）＋ 整組重複說明 -->
-                    <div onclick="selectStageSection(2)" class="inset-well rounded-xl p-3.5 space-y-2 cursor-pointer hover:border-gold-400/50 transition">
+                    <div onclick="selectStageSection(1)" class="inset-well rounded-xl p-3.5 space-y-2 cursor-pointer hover:border-gold-400/50 transition">
                         <div class="flex items-center justify-between">
                             <span class="text-xs sm:text-sm font-bold text-gold-300">
                                 🦵 【Part 2】腿部動作 Passé ＆ À La Seconde（1×8 拍）
@@ -391,17 +391,17 @@
                     </div>
 
                     <!-- 3. Part 3：轉圈練習（1×8 拍：1–4拍 Soutenu + 5–8拍 Piqué turns，重複兩次） -->
-                    <div onclick="selectStageSection(5)" class="inset-well rounded-xl p-3.5 space-y-2.5 cursor-pointer hover:border-gold-400/50 transition">
+                    <div onclick="selectStageSection(4)" class="inset-well rounded-xl p-3.5 space-y-2.5 cursor-pointer hover:border-gold-400/50 transition">
                         <div class="flex items-center justify-between">
                             <span class="text-xs sm:text-sm font-bold text-gold-300">
-                                🔄 【Part 3】轉圈練習（1×8 拍，總共做兩次）
+                                🔄 【Part 3】轉圈練習（1×8 拍，重複兩次後接 Ending）
                             </span>
                             <span class="text-[10px] px-2 py-0.5 rounded bg-crimson-600/80 text-white font-bold">點此看示範</span>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                             <!-- 動作 1：Soutenu 1拍轉1個（1–4拍） -->
-                            <div class="bg-stage-900/90 p-2.5 rounded-lg border border-white/10 space-y-1.5" onclick="event.stopPropagation(); selectStageSection(5)">
+                            <div class="bg-stage-900/90 p-2.5 rounded-lg border border-white/10 space-y-1.5" onclick="event.stopPropagation(); selectStageSection(4)">
                                 <div class="font-bold text-amber-300">1–4 拍｜Soutenu（1 拍轉 1 個，4 拍轉完 4 人）</div>
                                 <div class="flex items-center gap-1">
                                     <span class="text-[11px] text-stone-400 shrink-0">1~4拍順序：</span>
@@ -417,7 +417,7 @@
                             </div>
 
                             <!-- 動作 2：Piqué turns 5–8拍轉4次換位 -->
-                            <div class="bg-stage-900/90 p-2.5 rounded-lg border border-white/10 space-y-1.5" onclick="event.stopPropagation(); selectStageSection(5)">
+                            <div class="bg-stage-900/90 p-2.5 rounded-lg border border-white/10 space-y-1.5" onclick="event.stopPropagation(); selectStageSection(4)">
                                 <div class="font-bold text-sky-300">5–8 拍｜Piqué turns（1 拍轉 1 圈×4，位移到下一位）</div>
                                 <div class="flex items-center gap-1">
                                     <span class="text-[11px] text-stone-400 shrink-0">換位路線：</span>
@@ -430,9 +430,22 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="text-[11px] text-emerald-300 font-bold bg-emerald-950/45 border border-emerald-400/30 rounded-lg px-2.5 py-1.5">
-                            🔁 轉圈重複：1–4拍 Soutenu ＋ 5–8拍 Piqué turns（共 8 拍）再重複一次，總共做兩次！
+                        <div class="text-[11px] text-amber-200 font-bold bg-amber-950/45 border border-amber-400/35 rounded-lg px-2.5 py-1.5">
+                            🛑 轉圈重複完畢後「不再重複」：全組立刻停好 Ending Pose 定格 3 秒，然後一起敬禮結束！
                         </div>
+                    </div>
+
+                    <!-- 3.5 Ending Pose 3秒＋敬禮提醒卡 -->
+                    <div onclick="selectStageSection(6)" class="inset-well rounded-xl p-3.5 space-y-1.5 cursor-pointer hover:border-gold-400/50 transition border-l-4 border-l-amber-400">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-amber-300">
+                                ✨ 【Ending 謝幕】停好 Ending Pose 三秒 → 全組敬禮
+                            </span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500 text-stage-950 font-bold">點此看示範</span>
+                        </div>
+                        <p class="text-xs text-stone-300 leading-relaxed">
+                            轉圈（重複）結束後<strong>不用再重複</strong>！所有人擺好最終 Ending Pose（前排跪姿／後排站姿或五位手）<strong>定格 3 秒不動</strong>，接著全組一起向觀眾優雅敬禮。
+                        </p>
                     </div>
 
                     <!-- 4. 隊形圖（完全對齊老師考卷：觀眾席在下方！） -->
@@ -472,27 +485,19 @@
 
     <script>
         /* =====================================================================
-         * 1. 全流程 7 階段結構定義（精準對應《芭蕾小組考試.docx》每一項要求）
+         * 1. 全流程 7 階段結構定義（預備 4 拍後直接進 Part 1；轉圈重複後接 Ending 定格 3 秒＋敬禮）
          * ===================================================================== */
         const EXAM_STAGES = [
             {
                 id: 0,
-                badge: '預備姿勢',
-                shortName: '預備姿勢',
-                beatsLabel: '前奏 5–8 拍',
-                title: '預備姿勢｜跪姿號碼 ／ 站姿號碼定格',
-                tip: '音樂前奏響起時，跪姿號碼單膝跪地、站姿號碼雙腳站穩第一位置，所有人上手臂架起、脊椎向上拔高，微笑看著觀眾！'
-            },
-            {
-                id: 1,
                 badge: 'Part 1 ①',
                 shortName: '手部運行①',
                 beatsLabel: '1×8 拍',
-                title: 'Part 1（第 1 次）｜手部運行 Port de bras（每 2 拍一個）',
-                tip: '依照小組排好的 4 個手部位置，每 2 拍換一個手位，眼睛跟著「頭看方向」轉動！手臂移動時想像在水中的阻力，保持圓潤不塌陷。'
+                title: 'Part 1（第 1 次）｜預備 4 拍後直接開始手部運行',
+                tip: '預備 4 拍（5・6・7・8）時先擺好跪姿／站姿，第 1 拍音樂一到「不用再停八拍預備」，馬上開始每 2 拍一個手部位置與頭看方向！'
             },
             {
-                id: 2,
+                id: 1,
                 badge: 'Part 2 ①',
                 shortName: '腿部動作①',
                 beatsLabel: '1×8 拍',
@@ -500,36 +505,44 @@
                 tip: '1–2 拍右腳吸起做 Passé（腳尖貼左膝蓋），3–4 拍右腳向旁延伸舉起，同時「雙手打開上五位」！5–6 拍換左腳 Passé，7–8 拍左腳旁舉＋手上五位。'
             },
             {
-                id: 3,
+                id: 2,
                 badge: 'Part 1 ②',
                 shortName: '手部(重複)',
                 beatsLabel: '重複 1×8',
                 title: 'Part 1（第 2 次重複）｜回到手部運行 Port de bras',
-                tip: '「以上動作重複兩次！」做完 Part 2 腿部動作後，要回到 Part 1 把 4 個手部運行與頭看方向再完整做一次！'
+                tip: '做完 Part 2 腿部動作後，回到 Part 1 把 4 個手部運行與頭看方向再完整做一次！手臂保持圓弧與水中阻力感。'
             },
             {
-                id: 4,
+                id: 3,
                 badge: 'Part 2 ②',
                 shortName: '腿部(重複)',
                 beatsLabel: '重複 1×8',
                 title: 'Part 2（第 2 次重複）｜再接一次腿部動作 Passé ＆ 旁舉',
-                tip: '接著把 Part 2 腿部動作再做一次：1–4 拍右邊（Passé → 旁舉手上五位），5–8 拍左邊（Passé → 旁舉手上五位），這樣 Part 1 ＋ Part 2 就完整重複兩次囉！'
+                tip: '接著把 Part 2 腿部動作再做一次：1–4 拍右邊（Passé → 旁舉手上五位），5–8 拍左邊（Passé → 旁舉手上五位），準備進轉圈！'
             },
             {
-                id: 5,
+                id: 4,
                 badge: 'Part 3 ①',
                 shortName: '轉圈組合①',
                 beatsLabel: '1×8 拍',
                 title: 'Part 3（第 1 次｜8 拍）｜1–4拍 Soutenu ＋ 5–8拍 Piqué turns',
-                tip: '1–4 拍是 Soutenu「1 拍轉 1 個」（第1拍第1人、第2拍第2人、第3拍第3人、第4拍第4人，4 拍就轉完全部的人）；5–8 拍緊接 Piqué turns「1 拍轉 1 圈共 4 次」，邊轉邊位移到下一個人的位置！'
+                tip: '1–4 拍是 Soutenu「1 拍轉 1 個」（4 拍轉完全部 4 人）；5–8 拍緊接 Piqué turns「1 拍轉 1 圈共 4 次」，邊轉邊位移到下一個人的位置！'
             },
             {
-                id: 6,
+                id: 5,
                 badge: 'Part 3 ②',
                 shortName: '轉圈(重複)',
                 beatsLabel: '重複 1×8',
-                title: 'Part 3（第 2 次重複｜8 拍）｜再做一次 Soutenu ＋ Piqué turns',
-                tip: '轉圈練習總共 8 拍，再完整重複一次（總共做兩次）：1–4 拍 Soutenu（1拍轉1人×4）→ 5–8 拍 Piqué turns（轉 4 次位移到下一個人的位置），最後定格漂亮 Ending！'
+                title: 'Part 3（第 2 次重複｜8 拍）｜最後一次 Soutenu ＋ Piqué turns',
+                tip: '轉圈練習重複第二次（1–4 拍 Soutenu → 5–8 拍 Piqué turns 轉 4 圈換位）。做完這 8 拍「不用再重複」，立刻停好 Ending Pose！'
+            },
+            {
+                id: 6,
+                badge: 'Ending',
+                shortName: '定格3秒＋敬禮',
+                beatsLabel: '定格3秒＋敬禮',
+                title: 'Ending 謝幕｜停好 Ending Pose 三秒 → 全組敬禮',
+                tip: '轉圈（重複）結束後不用再重複！全組立刻停好 Ending Pose 定格 3 秒不動（保持微笑與挺拔），滿 3 秒後一起向觀眾優雅敬禮！'
             }
         ];
 
@@ -547,13 +560,14 @@
         const BASE_BPM = 75;
 
         const state = {
-            currentSection: 0,      // 0..6 對應 EXAM_STAGES
+            currentSection: 0,      // 0..6 對應 EXAM_STAGES（0 直接為 Part 1 ①）
             isPlaying: true,        // 舞台動態小人是否播放中
-            fullRunMode: false,     // 是否處於「7×8 拍從頭連播完整測驗」模式
+            fullRunMode: false,     // 是否處於「從頭連播完整測驗」模式
             lockedBeatIdx: null,    // 0..3 單格定格觀察索引，null 表示連續播放
             bpm: 75,                // 預設動態速度 BPM: 75
             speedMultiplier: 1.0,   // 相對於 75 BPM 的倍率
             phaseBeats: 0,          // 當前階段累積拍數 (0..8)
+            endingElapsed: 0,       // Ending 階段累積秒數 (0..5s：前 3s 定格，後 2s 敬禮)
             lastTimestamp: 0,
 
             // 預備倒數 4 拍（5, 6, 7, 8）狀態
@@ -1042,6 +1056,7 @@
             }
             state.lockedBeatIdx = null;
             state.phaseBeats = 0;
+            state.endingElapsed = 0;
             const unlockBtn = document.getElementById('btnUnlockBeat');
             if (unlockBtn) unlockBtn.classList.add('hidden');
             renderFlowTimeline();
@@ -1052,10 +1067,11 @@
         function startFullRunThrough() {
             selectStageSection(0, true);
             state.fullRunMode = true;
-            showToast(`🎬 預備倒數 4 拍（5・6・7・8），接著從頭連播完整 7×8 拍（BPM: ${state.bpm}）！`, 'success');
+            showToast(`🎬 預備倒數 4 拍（5・6・7・8），數完馬上接 Part 1 手部運行（BPM: ${state.bpm}）！`, 'success');
             runFourBeatCountIn(() => {
                 state.isPlaying = true;
                 state.phaseBeats = 0;
+                state.endingElapsed = 0;
                 startMusicFromBeginning();
                 updateStageHeaderAndControls();
             });
@@ -1063,6 +1079,9 @@
 
         function togglePlayPause() {
             state.isPlaying = !state.isPlaying;
+            if (state.isPlaying && state.currentSection === 6 && state.endingElapsed >= 4.9) {
+                state.endingElapsed = 0;
+            }
             updateStageHeaderAndControls();
         }
 
@@ -1075,7 +1094,11 @@
 
         function lockBeatCard(cardIdx) {
             state.lockedBeatIdx = cardIdx;
-            state.phaseBeats = cardIdx * 2 + 0.8;
+            if (state.currentSection === 6) {
+                state.endingElapsed = cardIdx === 3 ? 3.8 : cardIdx + 0.5;
+            } else {
+                state.phaseBeats = cardIdx * 2 + 0.8;
+            }
             const unlockBtn = document.getElementById('btnUnlockBeat');
             if (unlockBtn) unlockBtn.classList.remove('hidden');
             renderBeatBreakdownCards();
@@ -1098,25 +1121,15 @@
 
         function getBeatCardsForCurrentSection() {
             const sec = state.currentSection;
-            if (sec === 0) {
-                const kneels = state.members.filter(m => m.posture === 'kneel').map(m => `${m.num}號`).join('、') || '無';
-                const stands = state.members.filter(m => m.posture === 'stand').map(m => `${m.num}號`).join('、') || '無';
-                return [
-                    { beat: '第 5 拍', label: '就定位站穩', sub: '第一位置外開' },
-                    { beat: '第 6 拍', label: `跪姿：${kneels}`, sub: '單膝跪地拔高' },
-                    { beat: '第 7 拍', label: `站姿：${stands}`, sub: '上手臂架起撐圓' },
-                    { beat: '第 8 拍', label: '微笑定格', sub: '準備接 Part 1' }
-                ];
-            }
-            if (sec === 1 || sec === 3) {
-                const suffix = sec === 3 ? '（重複）' : '';
+            if (sec === 0 || sec === 2) {
+                const suffix = sec === 2 ? '（重複）' : '';
                 return state.part1Steps.map((p, i) => ({
                     beat: `${i * 2 + 1}–${i * 2 + 2} 拍`,
                     label: `${p.hand}${suffix}`,
                     sub: p.head
                 }));
             }
-            if (sec === 2 || sec === 4) {
+            if (sec === 1 || sec === 3) {
                 return [
                     { beat: '1–2 拍', label: '右腳 Passé', sub: '腳尖貼左膝內側' },
                     { beat: '3–4 拍', label: '右旁舉＋五位手', sub: '雙手打開上五位' },
@@ -1124,13 +1137,21 @@
                     { beat: '7–8 拍', label: '左旁舉＋五位手', sub: '雙手打開上五位' }
                 ];
             }
-            // sec 5 or 6: Part 3 (1–4 Soutenu 1拍1人 + 5–8 Piqué turns 轉4次換位)
-            const ord = state.soutenuOrder;
+            if (sec === 4 || sec === 5) {
+                const ord = state.soutenuOrder;
+                return [
+                    { beat: '1–2 拍', label: `Soutenu ${ord[0]}→${ord[1]}號`, sub: '1拍轉1人原地轉' },
+                    { beat: '3–4 拍', label: `Soutenu ${ord[2]}→${ord[3]}號`, sub: '4拍轉完全部4人' },
+                    { beat: '5–6 拍', label: 'Piqué turns 1–2圈', sub: '腳吸起換位置轉' },
+                    { beat: '7–8 拍', label: 'Piqué turns 3–4圈', sub: '位移到下一位！' }
+                ];
+            }
+            // sec === 6: Ending Pose 3 秒 ＋ 敬禮
             return [
-                { beat: '1–2 拍', label: `Soutenu ${ord[0]}→${ord[1]}號`, sub: '1拍轉1人原地轉' },
-                { beat: '3–4 拍', label: `Soutenu ${ord[2]}→${ord[3]}號`, sub: '4拍轉完全部4人' },
-                { beat: '5–6 拍', label: 'Piqué turns 1–2圈', sub: '腳吸起換位置轉' },
-                { beat: '7–8 拍', label: 'Piqué turns 3–4圈', sub: '位移到下一位！' }
+                { beat: '定格 第 1 秒', label: '擺好 Ending Pose', sub: '停止移動・挺拔微笑' },
+                { beat: '定格 第 2 秒', label: '定格不動（2/3秒）', sub: '眼神看觀眾不晃動' },
+                { beat: '定格 第 3 秒', label: '定格不動（3/3秒）', sub: '撐滿三秒不搶拍！' },
+                { beat: '結束敬禮', label: '全組一起敬禮', sub: '敬禮完畢・不再重複' }
             ];
         }
 
@@ -1341,30 +1362,47 @@
                 return;
             }
 
+            const sec = state.currentSection;
+
             if (state.isPlaying && state.lockedBeatIdx === null && !state.isCountingIn) {
-                const beatsPerSec = state.bpm / 60;
-                state.phaseBeats += dt * beatsPerSec;
-                if (state.phaseBeats >= 8) {
-                    if (state.fullRunMode) {
-                        if (state.currentSection < EXAM_STAGES.length - 1) {
+                if (sec < 6) {
+                    const beatsPerSec = state.bpm / 60;
+                    state.phaseBeats += dt * beatsPerSec;
+                    if (state.phaseBeats >= 8) {
+                        if (state.fullRunMode) {
                             state.currentSection++;
                             state.phaseBeats %= 8;
+                            state.endingElapsed = 0;
                             renderFlowTimeline();
                             updateStageHeaderAndControls();
                         } else {
-                            state.fullRunMode = false;
                             state.phaseBeats %= 8;
-                            showToast('🎉 完整 7×8 拍測驗示範播畢！', 'success');
                         }
-                    } else {
-                        state.phaseBeats %= 8;
+                    }
+                } else {
+                    // sec === 6: Ending Pose 定格 3 秒 + 敬禮 2 秒（共 5 秒）
+                    state.endingElapsed += dt;
+                    if (state.endingElapsed >= 5.0) {
+                        if (state.fullRunMode) {
+                            state.endingElapsed = 5.0;
+                            state.isPlaying = false;
+                            state.fullRunMode = false;
+                            updateStageHeaderAndControls();
+                            showToast('🎉 測驗全流程結束！定格 3 秒＋敬禮完成（不用再重複）', 'success');
+                        } else {
+                            state.endingElapsed %= 5.0;
+                        }
                     }
                 }
             }
 
+            const activeSec = state.currentSection;
             const beatFloat = state.phaseBeats;
             const beatNum = (Math.floor(beatFloat) % 8) + 1; // 1..8
-            const pairIdx = Math.min(3, Math.floor(beatFloat / 2)); // 0..3
+            let pairIdx = Math.min(3, Math.floor(beatFloat / 2)); // 0..3
+            if (activeSec === 6) {
+                pairIdx = state.endingElapsed >= 3.0 ? 3 : Math.min(2, Math.floor(state.endingElapsed));
+            }
             if (state.lockedBeatIdx === null) {
                 renderBeatBreakdownCards(pairIdx);
             }
@@ -1388,23 +1426,10 @@
             sctx.stroke();
 
             const s = Math.min(w / 460, h / 270);
-            const sec = state.currentSection;
             let statusLine = '';
+            let badgeText = `第 ${beatNum} 拍`;
 
-            if (sec === 0) {
-                // 預備姿勢：左邊跪姿示範、右邊站姿示範
-                drawMiniDancer(sctx, w * 0.34, groundY, s * 1.0, {
-                    kneel: true,
-                    arms: getArmsForPosition('預備位'),
-                    label: '前排跪姿（單膝跪・身體拔高）'
-                });
-                drawMiniDancer(sctx, w * 0.66, groundY, s * 1.0, {
-                    kneel: false,
-                    arms: getArmsForPosition('預備位'),
-                    label: '後排站姿（第一位置・上手臂架起）'
-                });
-                statusLine = `前奏定格（第 ${beatNum} 拍）｜微笑挺拔準備出發`;
-            } else if (sec === 1 || sec === 3) {
+            if (activeSec === 0 || activeSec === 2) {
                 // Part 1 手部運行（每 2 拍一個手位 + 頭看方向）
                 const stepObj = state.part1Steps[pairIdx] || state.part1Steps[0];
                 drawMiniDancer(sctx, w * 0.5, groundY, s * 1.15, {
@@ -1413,8 +1438,8 @@
                     highlight: true,
                     label: `${stepObj.hand}（${stepObj.head}）`
                 });
-                statusLine = `${sec === 3 ? '【第2次重複】' : ''}第 ${beatNum} 拍：${stepObj.hand} ・ ${stepObj.head}`;
-            } else if (sec === 2 || sec === 4) {
+                statusLine = `${activeSec === 2 ? '【第2次重複】' : ''}第 ${beatNum} 拍：${stepObj.hand} ・ ${stepObj.head}`;
+            } else if (activeSec === 1 || activeSec === 3) {
                 // Part 2 腿部動作：1-2右Passé -> 3-4右旁舉+五位手 -> 5-6左Passé -> 7-8左旁舉+五位手
                 if (pairIdx === 0) {
                     drawMiniDancer(sctx, w * 0.5, groundY, s * 1.15, {
@@ -1423,7 +1448,7 @@
                         arms: getArmsForPosition('一位手'),
                         label: '1–2 拍：右腳 Passé（腳尖貼膝蓋）'
                     });
-                    statusLine = `${sec === 4 ? '【第2次重複】' : ''}第 ${beatNum} 拍：右腳 Passé`;
+                    statusLine = `${activeSec === 3 ? '【第2次重複】' : ''}第 ${beatNum} 拍：右腳 Passé`;
                 } else if (pairIdx === 1) {
                     drawMiniDancer(sctx, w * 0.5, groundY, s * 1.15, {
                         rightLeg: 'seconde',
@@ -1432,7 +1457,7 @@
                         highlight: true,
                         label: '3–4 拍：右腳旁舉 À la seconde ＋ 手上五位！'
                     });
-                    statusLine = `${sec === 4 ? '【第2次重複】' : ''}第 ${beatNum} 拍：右腳旁舉＋手上五位`;
+                    statusLine = `${activeSec === 3 ? '【第2次重複】' : ''}第 ${beatNum} 拍：右腳旁舉＋手上五位`;
                 } else if (pairIdx === 2) {
                     drawMiniDancer(sctx, w * 0.5, groundY, s * 1.15, {
                         leftLeg: 'passe',
@@ -1440,7 +1465,7 @@
                         arms: getArmsForPosition('一位手'),
                         label: '5–6 拍：左腳 Passé（腳尖貼膝蓋）'
                     });
-                    statusLine = `${sec === 4 ? '【第2次重複】' : ''}第 ${beatNum} 拍：左腳 Passé`;
+                    statusLine = `${activeSec === 3 ? '【第2次重複】' : ''}第 ${beatNum} 拍：左腳 Passé`;
                 } else {
                     drawMiniDancer(sctx, w * 0.5, groundY, s * 1.15, {
                         leftLeg: 'seconde',
@@ -1449,10 +1474,10 @@
                         highlight: true,
                         label: '7–8 拍：左腳旁舉 À la seconde ＋ 手上五位！'
                     });
-                    statusLine = `${sec === 4 ? '【第2次重複】' : ''}第 ${beatNum} 拍：左腳旁舉＋手上五位`;
+                    statusLine = `${activeSec === 3 ? '【第2次重複】' : ''}第 ${beatNum} 拍：左腳旁舉＋手上五位`;
                 }
-            } else {
-                // Part 3（sec 5 或 6）：1–4拍 Soutenu 1拍轉1人×4；5–8拍 Piqué turns 轉4次換位
+            } else if (activeSec === 4 || activeSec === 5) {
+                // Part 3（sec 4 或 5）：1–4拍 Soutenu 1拍轉1人×4；5–8拍 Piqué turns 轉4次換位
                 const ord = state.soutenuOrder;
                 if (beatFloat < 4) {
                     const activeIdx = Math.floor(beatFloat); // 0, 1, 2, 3
@@ -1468,7 +1493,7 @@
                             label: `第${i + 1}拍:${ord[i]}號`
                         });
                     }
-                    statusLine = `${sec === 6 ? '【第2次重複】' : ''}第 ${beatNum} 拍：Soutenu 原地轉（輪到 ${ord[activeIdx]} 號！）`;
+                    statusLine = `${activeSec === 5 ? '【第2次重複】' : ''}第 ${beatNum} 拍：Soutenu 原地轉（輪到 ${ord[activeIdx]} 號！）`;
                 } else {
                     // 5–8 拍 Piqué turns（1 拍轉 1 圈共 4 次，位移到下一個人的位置）
                     const turnProgress = (beatFloat - 4) / 4; // 0..1
@@ -1482,39 +1507,90 @@
                         highlight: true,
                         label: `Piqué turn 第 ${beatNum - 4} 圈（腳吸起換位置）`
                     });
-                    statusLine = `${sec === 6 ? '【第2次重複】' : ''}第 ${beatNum} 拍：Piqué turns 轉第 ${beatNum - 4} / 4 圈換位`;
+                    statusLine = `${activeSec === 5 ? '【第2次重複】' : ''}第 ${beatNum} 拍：Piqué turns 轉第 ${beatNum - 4} / 4 圈換位`;
+                }
+            } else {
+                // activeSec === 6: Ending Pose 定格 3 秒 ＋ 敬禮謝幕（不重複）
+                const isBowing = state.endingElapsed >= 3.0;
+                if (!isBowing) {
+                    const remain = Math.max(0, 3.0 - state.endingElapsed);
+                    badgeText = `定格 ${Math.min(3, Math.floor(state.endingElapsed) + 1)}/3秒`;
+                    statusLine = `🛑 停好 Ending Pose 不動！還剩 ${remain.toFixed(1)} 秒後一起敬禮`;
+
+                    drawMiniDancer(sctx, w * 0.35, groundY, s * 1.02, {
+                        kneel: true,
+                        arms: getArmsForPosition('五位手'),
+                        highlight: true,
+                        label: '前排跪姿・定格微笑 3 秒'
+                    });
+                    drawMiniDancer(sctx, w * 0.65, groundY, s * 1.02, {
+                        kneel: false,
+                        arms: getArmsForPosition('五位手'),
+                        highlight: true,
+                        label: '後排站姿・定格微笑 3 秒'
+                    });
+
+                    // 繪製 3 秒定格倒數進度條
+                    const barW = Math.min(280, w * 0.58);
+                    const barH = 14;
+                    const bx = (w - barW) / 2;
+                    const by = 46;
+                    sctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+                    sctx.fillRect(bx, by, barW, barH);
+                    sctx.fillStyle = '#e2ba54';
+                    sctx.fillRect(bx, by, barW * Math.min(1, state.endingElapsed / 3.0), barH);
+                    sctx.strokeStyle = '#faecc3';
+                    sctx.lineWidth = 1.5;
+                    sctx.strokeRect(bx, by, barW, barH);
+                } else {
+                    badgeText = '敬禮謝幕';
+                    statusLine = '🙇‍♂️ 滿 3 秒了！全組一起優雅敬禮（測驗結束・不再重複）';
+                    drawMiniDancer(sctx, w * 0.35, groundY, s * 1.02, {
+                        kneel: false,
+                        arms: getArmsForPosition('二位手'),
+                        headDir: '看正面',
+                        highlight: true,
+                        label: '優雅敬禮（打開二位手微欠身）'
+                    });
+                    drawMiniDancer(sctx, w * 0.65, groundY, s * 1.02, {
+                        kneel: false,
+                        arms: getArmsForPosition('預備位'),
+                        headDir: '看正面',
+                        highlight: true,
+                        label: '感謝觀眾・測驗完成！'
+                    });
                 }
             }
 
             // 頂部即時拍號橫幅
             sctx.fillStyle = 'rgba(15, 9, 13, 0.85)';
             sctx.fillRect(0, 0, w, 34);
-            sctx.fillStyle = (beatNum === 1 || beatNum === 5) ? '#9c2036' : '#e2ba54';
+            sctx.fillStyle = (activeSec === 6 || beatNum === 1 || beatNum === 5) ? '#9c2036' : '#e2ba54';
             sctx.beginPath();
             if (typeof sctx.roundRect === 'function') {
-                sctx.roundRect(10, 5, 62, 24, 10);
+                sctx.roundRect(10, 5, 74, 24, 10);
             } else {
-                sctx.rect(10, 5, 62, 24);
+                sctx.rect(10, 5, 74, 24);
             }
             sctx.fill();
 
-            sctx.fillStyle = (beatNum === 1 || beatNum === 5) ? '#ffffff' : '#0f090d';
+            sctx.fillStyle = (activeSec === 6 || beatNum === 1 || beatNum === 5) ? '#ffffff' : '#0f090d';
             sctx.font = 'bold 12px "Noto Sans TC", sans-serif';
             sctx.textAlign = 'center';
-            sctx.fillText(`第 ${beatNum} 拍`, 41, 21);
+            sctx.fillText(badgeText, 47, 21);
 
             sctx.fillStyle = '#faecc3';
             sctx.font = 'bold 13px "Noto Sans TC", sans-serif';
             sctx.textAlign = 'left';
-            sctx.fillText(statusLine, 82, 22);
+            sctx.fillText(statusLine, 94, 22);
 
             // 若正在進行「預備倒數 4 拍（5・6・7・8）」，中央顯示醒目倒數燈號
             if (state.isCountingIn) {
                 sctx.fillStyle = 'rgba(10, 6, 9, 0.62)';
                 sctx.fillRect(0, 34, w, h - 34);
 
-                const boxW = Math.min(240, w * 0.56);
-                const boxH = Math.min(132, h * 0.46);
+                const boxW = Math.min(280, w * 0.64);
+                const boxH = Math.min(138, h * 0.48);
                 const bx = (w - boxW) / 2;
                 const by = (h - boxH) / 2 + 12;
 
@@ -1533,7 +1609,7 @@
                 sctx.fillStyle = '#fde68a';
                 sctx.font = 'bold 14px "Noto Sans TC", sans-serif';
                 sctx.textAlign = 'center';
-                sctx.fillText(`預備倒數（BPM: ${state.bpm}）`, w / 2, by + 30);
+                sctx.fillText(`預備姿勢倒數（BPM: ${state.bpm}）`, w / 2, by + 30);
 
                 const displayCountNum = 4 + state.countInBeat; // 5, 6, 7, 8
                 sctx.fillStyle = '#ffffff';
@@ -1542,7 +1618,7 @@
 
                 sctx.fillStyle = '#6ee7b7';
                 sctx.font = 'bold 12px "Noto Sans TC", sans-serif';
-                sctx.fillText('數完 8 拍立即放音樂合節奏！', w / 2, by + 116);
+                sctx.fillText('數完 8 拍馬上接 Part 1 手部運行！', w / 2, by + 118);
             }
 
             requestAnimationFrame(renderStageLoop);
@@ -1584,7 +1660,7 @@
             state.members[idx].posture = state.members[idx].posture === 'kneel' ? 'stand' : 'kneel';
             renderMembersPlanner();
             renderFormationSvg();
-            if (state.currentSection === 0) renderBeatBreakdownCards();
+            if (state.currentSection === 6) renderBeatBreakdownCards();
         }
 
         function syncGroupMeta() {
@@ -1613,8 +1689,8 @@
 
         function updatePart1Step(idx, field, val) {
             state.part1Steps[idx][field] = val;
-            if (state.currentSection !== 1 && state.currentSection !== 3) {
-                selectStageSection(1);
+            if (state.currentSection !== 0 && state.currentSection !== 2) {
+                selectStageSection(0);
             } else {
                 renderBeatBreakdownCards();
             }
@@ -1622,7 +1698,7 @@
 
         function updateSoutenuOrder(val) {
             state.soutenuOrder = val.split(',').map(n => parseInt(n, 10));
-            if (state.currentSection === 5 || state.currentSection === 6) {
+            if (state.currentSection === 4 || state.currentSection === 5) {
                 renderBeatBreakdownCards();
             }
         }
@@ -1825,7 +1901,7 @@
             // 左側流程卡片
             const boxes = [
                 {
-                    title: 'Part 1：手部運行 Port de bras（1×8拍）',
+                    title: 'Part 1：手部運行 Port de bras（預備4拍後直接開始，1×8拍）',
                     body: state.part1Steps.map((s, i) => `${i * 2 + 1}-${i * 2 + 2}拍：${s.hand}（${s.head}）`).join(' → ')
                 },
                 {
@@ -1833,8 +1909,8 @@
                     body: '1-2拍右Passé → 3-4拍右旁舉(手上五位) → 5-6拍左Passé → 7-8拍左旁舉(手上五位) ｜ 🔁 Part 1＋Part 2 整組重複兩次'
                 },
                 {
-                    title: 'Part 3：轉圈練習（1×8拍，總共做兩次）',
-                    body: `1-4拍 Soutenu 1拍轉1人（順序：${state.soutenuOrder.join('→')}號）＋ 5-8拍 Piqué turns 轉4次位移到下一位`
+                    title: 'Part 3：轉圈練習（1×8拍，做兩次）→ 結束定格 3 秒＋敬禮',
+                    body: `1-4拍 Soutenu (${state.soutenuOrder.join('→')}號) ＋ 5-8拍 Piqué turns 轉4次換位（重複兩次後不再重複，停好 Ending Pose 3 秒並敬禮）`
                 }
             ];
 
