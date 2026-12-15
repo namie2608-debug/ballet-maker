@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《胡桃鉗》士兵進行曲｜芭蕾小組測驗全流程視覺導航器</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Tone.js 用於內建《士兵進行曲》備援節拍與旋律引導 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 載入 Google Fonts 繁體中文襯線與無襯線字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', 'serif'],
+                    },
+                    colors: {
+                        stage: {
+                            950: '#0f090d',
+                            900: '#1a1016',
+                            800: '#291822',
+                            700: '#3d2433',
+                        },
+                        gold: {
+                            200: '#faecc3',
+                            300: '#f2d98d',
+                            400: '#e2ba54',
+                            500: '#c7982c',
+                            600: '#9e7418',
+                        },
+                        crimson: {
+                            600: '#9c2036',
+                            700: '#781526',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0f090d;
+            color: #faf5ee;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .theater-bg {
+            background:
+                radial-gradient(ellipse at 50% -5%, rgba(226, 186, 84, 0.14) 0%, transparent 50%),
+                radial-gradient(circle at 12% 20%, rgba(156, 32, 54, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 88% 20%, rgba(156, 32, 54, 0.22) 0%, transparent 45%),
+                linear-gradient(180deg, #170d13 0%, #0f090d 70%, #090507 100%);
+        }
+        .glass-panel {
+            background: linear-gradient(165deg, rgba(35, 20, 29, 0.90) 0%, rgba(20, 11, 16, 0.95) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 186, 84, 0.30);
+            box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.75);
+        }
+        .inset-well {
+            background: rgba(12, 7, 10, 0.85);
+            border: 1px solid rgba(226, 186, 84, 0.20);
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #fff3cc 0%, #e2ba54 52%, #b5841e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeSlide 0.3s ease-out forwards;
+        }
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(226, 186, 84, 0.65); }
+            70% { box-shadow: 0 0 0 10px rgba(226, 186, 84, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(226, 186, 84, 0); }
+        }
+        .active-beat-pill {
+            animation: pulseRing 1.1s infinite;
+        }
+        canvas {
+            touch-action: manipulation;
+        }
+    </style>
+</head>
+<body class="theater-bg min-h-screen flex flex-col font-sans selection:bg-gold-500 selection:text-stage-950">
+
+    <!-- Toast 提示訊息容器（取代 alert） -->
+    <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 w-[92%] max-w-md items-center"></div>
+
+    <!-- 隱藏的音檔播放器（預設載入同資料夾的 ./march.mp3，支援變速且保持原音高） -->
+    <audio id="customAudioPlayer" src="./march.mp3" preload="auto" loop class="hidden"></audio>
+
+    <!-- 匯出規劃單 PNG 預覽視窗 -->
+    <div id="exportModal" onclick="closeExportModal()" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="glass-panel rounded-2xl max-w-4xl w-full p-4 sm:p-6 space-y-4 border border-gold-400/50 shadow-2xl animate-fade">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-gold-400">📜 小組測驗流程圖解單已生成</span>
+                    <h3 class="font-serif font-bold text-lg sm:text-xl text-white">《胡桃鉗》士兵進行曲｜小組測驗藍圖</h3>
+                </div>
+                <button type="button" onclick="closeExportModal()" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-stone-200 flex items-center justify-center transition">✕</button>
+            </div>
+            <div class="w-full max-h-[60vh] overflow-auto rounded-xl bg-stage-950 border border-white/15 p-2 flex justify-center">
+                <img id="exportPreviewImg" src="" alt="小組測驗流程圖解單" class="max-h-[56vh] w-auto max-w-full object-contain rounded-lg shadow-lg">
+            </div>
+            <p class="text-xs text-amber-200 bg-amber-950/60 border border-amber-400/30 rounded-xl px-3.5 py-2.5">
+                💡 點擊下方<strong>「⬇️ 下載圖解單 PNG」</strong>保存；平板或手機也可直接<strong>長按上方圖片「儲存圖片」</strong>，排練時對照超清楚！
+            </p>
+            <div class="flex justify-end gap-2">
+                <a id="exportDownloadLink" href="#" download="士兵進行曲_小組測驗流程單.png" class="px-5 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-amber-400 text-stage-950 font-bold text-sm shadow transition flex items-center gap-2">
+                    <span>⬇️</span> 下載圖解單 PNG
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 w-full border-b border-gold-400/25 bg-stage-950/92 backdrop-blur-md shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-crimson-600 to-gold-500 flex items-center justify-center text-xl shadow">
+                    💂‍♂️
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-base sm:text-xl gold-gradient tracking-wide">
+                        《胡桃鉗》士兵進行曲｜小組測驗全流程導航器
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-stone-400">一眼看懂 7 個八拍完整流程・動畫拆解動作・小組自訂編排</p>
+                </div>
+            </div>
+
+            <!-- 頂部快速切換模式按鈕 -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="toggleAudioGuide()" id="btnAudioToggle"
+                    class="px-3.5 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+                    <span id="audioIcon">🔇</span>
+                    <span id="audioText">播放進行曲音樂</span>
+                </button>
+                <button type="button" onclick="exportExamSheetPng()"
+                    class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-amber-400 hover:brightness-105 text-stage-950 text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+                    <span>📜</span>
+                    <span>匯出小組圖解單</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+
+        <!-- ==================== 第一區：全景流程地圖 ==================== -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3 border border-gold-400/40">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🗺️</span>
+                    <h2 class="font-serif font-bold text-base sm:text-lg text-gold-300">
+                        測驗全流程路線圖（點擊任一階段，下方舞台立即示範該段動作！）
+                    </h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="startFullRunThrough()" id="btnFullRun"
+                        class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                        <span>▶️</span>
+                        <span>從頭連播完整測驗（7×8拍）</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 橫向 7 階段流程卡片列 -->
+            <div class="overflow-x-auto pb-1">
+                <div id="flowTimelineGrid" class="grid grid-cols-7 gap-2 min-w-[880px]">
+                    <!-- 由 JS 動態生成 7 個階段節點 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 第二區：雙欄核心工作台 ==================== -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- 左側欄（佔 6 欄）：即時動作示範舞台 ＋ 當前段落逐拍拆解 -->
+            <section class="lg:col-span-6 space-y-4">
+                <div class="glass-panel rounded-2xl p-4 space-y-3.5 border border-gold-400/35">
+                    <!-- 舞台標題與播放速度控制 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span id="stageSectionBadge" class="px-2.5 py-1 rounded-lg bg-crimson-600 text-white text-xs font-bold shrink-0">
+                                預備姿勢
+                            </span>
+                            <h3 id="stageSectionTitle" class="font-serif font-bold text-base sm:text-lg text-gold-300 truncate">
+                                前奏定格（跪姿號碼 ／ 站姿號碼）
+                            </h3>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span id="speedBadgeTop" class="px-2.5 py-1 rounded-lg bg-white/10 text-gold-300 border border-gold-400/30 text-xs font-mono font-bold">
+                                0.75x · 90 BPM
+                            </span>
+                            <button type="button" onclick="togglePlayPause()" id="btnPlayPause"
+                                class="px-2.5 py-1 rounded-lg bg-gold-500 text-stage-950 text-xs font-bold transition">
+                                ⏸️ 暫停
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 🎬 動態舞者示範畫布（16:10 響應式） -->
+                    <div class="relative w-full aspect-[16/10] bg-stage-950 rounded-xl overflow-hidden border-2 border-gold-400/35 shadow-inner">
+                        <canvas id="stageCanvas" class="w-full h-full block"></canvas>
+                    </div>
+
+                    <!-- 🎚️ 速度調節與 🎵 嵌入音樂盒 -->
+                    <div class="inset-well rounded-xl p-3 space-y-2.5 border border-gold-400/25">
+                        <!-- 第一排：速度滑桿與快捷倍率 -->
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                            <span class="font-bold text-gold-300 shrink-0">🎚️ 速度：</span>
+                            <input id="speedRangeSlider" type="range" min="0.5" max="1.25" step="0.05" value="0.75"
+                                oninput="setSpeedMultiplier(parseFloat(this.value))"
+                                class="flex-1 min-w-[110px] accent-amber-400 cursor-pointer">
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="setSpeedMultiplier(0.5)" data-spd="0.5" class="spd-preset px-2 py-0.5 rounded bg-white/10 hover:bg-gold-500/25 text-[11px] font-bold text-stone-300 transition">0.5x</button>
+                                <button type="button" onclick="setSpeedMultiplier(0.75)" data-spd="0.75" class="spd-preset px-2 py-0.5 rounded bg-gold-500 text-stage-950 text-[11px] font-bold transition">0.75x</button>
+                                <button type="button" onclick="setSpeedMultiplier(1.0)" data-spd="1" class="spd-preset px-2 py-0.5 rounded bg-white/10 hover:bg-gold-500/25 text-[11px] font-bold text-stone-300 transition">1.0x</button>
+                                <button type="button" onclick="setSpeedMultiplier(1.15)" data-spd="1.15" class="spd-preset px-2 py-0.5 rounded bg-white/10 hover:bg-gold-500/25 text-[11px] font-bold text-stone-300 transition">1.15x</button>
+                            </div>
+                        </div>
+
+                        <!-- 第二排：音樂來源選擇與嵌入按鈕 -->
+                        <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="text-gold-300 font-bold shrink-0">🎵 音樂：</span>
+                                <span id="activeMusicLabel" class="text-stone-200 truncate max-w-[165px] sm:max-w-[210px]">march.mp3（GitHub 預設音檔）</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="restartAudioFromBeginning()" title="音樂從頭播放"
+                                    class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-stone-200 text-[11px] font-bold transition">
+                                    ⏮️ 重頭
+                                </button>
+                                <button type="button" onclick="useGitHubMarchMp3()" id="btnUseGithubMp3"
+                                    class="px-2 py-1 rounded-lg bg-gold-500/25 border border-gold-400/50 text-gold-200 text-[11px] font-bold transition">
+                                    🎵 march.mp3
+                                </button>
+                                <button type="button" onclick="useBuiltInSynthMusic()" id="btnUseSynth"
+                                    class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-stone-200 text-[11px] font-bold transition">
+                                    🎼 內建版
+                                </button>
+                                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-stone-200 text-[11px] font-bold transition">
+                                    📂 換 MP3
+                                    <input type="file" accept="audio/*" class="hidden" onchange="handleAudioFileUpload(event)">
+                                </label>
+                                <button type="button" onclick="toggleEmbedUrlDrawer()"
+                                    class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-stone-200 text-[11px] font-bold transition">
+                                    🔗 連結
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 展開式外部音樂 / YouTube 連結嵌入列 -->
+                        <div id="embedUrlDrawer" class="hidden pt-2 border-t border-white/10 space-y-2 animate-fade">
+                            <div class="flex items-center gap-1.5">
+                                <input id="embedMusicUrlInput" type="url" placeholder="貼上 YouTube 網址或 MP3 音訊連結..."
+                                    class="flex-1 px-2.5 py-1.5 rounded-lg bg-stage-950 border border-gold-400/35 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-gold-400">
+                                <button type="button" onclick="embedMusicFromUrl()"
+                                    class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-stage-950 text-xs font-bold shrink-0 transition">
+                                    確認嵌入
+                                </button>
+                            </div>
+                            <div id="youtubeEmbedContainer" class="hidden w-full aspect-video rounded-lg overflow-hidden border border-gold-400/35 bg-black"></div>
+                        </div>
+                    </div>
+
+                    <!-- 當前階段的「逐拍動作拆解卡」（4 格，點擊可單拍定格觀察） -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px] text-stone-400">
+                            <span>📌 本段節拍拆解（點擊任一格可定格細看姿勢）：</span>
+                            <button type="button" id="btnUnlockBeat" onclick="unlockBeat()" class="hidden text-amber-300 font-bold underline">
+                                🔄 恢復連續播放
+                            </button>
+                        </div>
+                        <div id="beatCardsGrid" class="grid grid-cols-4 gap-2 text-center">
+                            <!-- 由 JS 動態生成 4 格節拍卡 -->
+                        </div>
+                    </div>
+
+                    <!-- 白話動作重點提醒框 -->
+                    <div id="stagePlainTipBox" class="inset-well rounded-xl p-3 text-xs sm:text-sm text-stone-200 leading-relaxed border-l-4 border-l-gold-400">
+                        <!-- 由 JS 填入白話解析 -->
+                    </div>
+                </div>
+
+                <!-- 教師暖心叮嚀與考前五大向度自檢 -->
+                <div class="glass-panel rounded-2xl p-4 space-y-3 border border-gold-400/30">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-serif font-bold text-sm sm:text-base text-gold-300 flex items-center gap-1.5">
+                            <span>💛</span> 給即將登場的你們：老師的舞台約定與自檢
+                        </h3>
+                    </div>
+
+                    <!-- 老師的鼓勵與舞台大忌 -->
+                    <div class="inset-well rounded-xl p-3.5 text-xs text-stone-200 leading-relaxed space-y-1.5">
+                        <p>
+                            趁著表演藝術課體驗芭蕾，不論喜歡與否，都先恭喜你完成了！課堂的重點不是要跳得多標準，而是你是否專注、願意努力做到最好——<strong class="text-gold-300">動作不標準老師不會扣分</strong>，我看重的是你願不願意放下刻板印象去嘗試、遇到困難主動提出並盡力完成。
+                        </p>
+                        <p class="text-amber-300 font-bold">
+                            ⚠️ 課堂鐵律：不可嘲笑任何一位用心表演的人（這是表藝課的大忌！）。
+                        </p>
+                    </div>
+
+                    <!-- 五大評量向度自檢勾選 -->
+                    <div class="space-y-1.5">
+                        <div class="text-xs font-bold text-gold-300">✅ 考前五大向度自主檢核（點擊打勾確認）：</div>
+                        <div id="selfCheckGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                            <!-- 由 JS 生成 5 項向度勾選 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右側欄（佔 6 欄）：互動小組測驗規劃單 -->
+            <section class="lg:col-span-6 space-y-4">
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 border border-gold-400/40">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                        <div>
+                            <span class="text-[11px] font-bold text-gold-400">INTERACTIVE EXAM PLANNER</span>
+                            <h2 class="font-serif font-bold text-lg sm:text-xl text-white">
+                                📝 小組測驗互動規劃單（即時同步左側動畫）
+                            </h2>
+                        </div>
+                        <button type="button" onclick="resetAllSettings()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-stone-300 text-xs border border-white/10 transition">
+                            ↺ 恢復預設範例
+                        </button>
+                    </div>
+
+                    <!-- 0. 班級、組別與 1～6 號組員名單 -->
+                    <div class="inset-well rounded-xl p-3.5 space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                            <span class="font-bold text-gold-300">班級：</span>
+                            <input id="inClass" type="text" maxlength="8" placeholder="例:701" oninput="syncGroupMeta()"
+                                class="w-20 px-2.5 py-1 rounded-lg bg-stage-900 border border-white/20 text-center text-white focus:outline-none focus:border-gold-400">
+                            <span class="font-bold text-gold-300 ml-2">組別：</span>
+                            <input id="inGroup" type="text" maxlength="6" placeholder="例:第1組" oninput="syncGroupMeta()"
+                                class="w-24 px-2.5 py-1 rounded-lg bg-stage-900 border border-white/20 text-center text-white focus:outline-none focus:border-gold-400">
+                        </div>
+
+                        <div class="text-[11px] text-stone-400">👥 組員編號（點擊下方「跪姿／站姿」可切換該組員的預備姿勢）：</div>
+                        <div id="membersPlannerGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <!-- 由 JS 生成 1~6 號組員與跪/站切換 -->
+                        </div>
+                    </div>
+
+                    <!-- 1. Part 1：手部運行 Port de bras（1×8 拍） -->
+                    <div onclick="selectStageSection(1)" class="inset-well rounded-xl p-3.5 space-y-2.5 cursor-pointer hover:border-gold-400/50 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-gold-300">
+                                👐 【Part 1】手部運行 Port de bras（1×8 拍｜每 2 拍換一個）
+                            </span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-crimson-600/80 text-white font-bold">點此看示範</span>
+                        </div>
+                        <div id="part1SelectorsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <!-- 由 JS 生成 4 個手部位置 + 頭看方向選單 -->
+                        </div>
+                    </div>
+
+                    <!-- 2. Part 2：腿部動作 Passé & À La Seconde（1×8 拍）＋ 整組重複說明 -->
+                    <div onclick="selectStageSection(2)" class="inset-well rounded-xl p-3.5 space-y-2 cursor-pointer hover:border-gold-400/50 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-gold-300">
+                                🦵 【Part 2】腿部動作 Passé ＆ À La Seconde（1×8 拍）
+                            </span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-crimson-600/80 text-white font-bold">點此看示範</span>
+                        </div>
+                        <p class="text-xs text-stone-300 leading-relaxed">
+                            <strong class="text-amber-300">口訣：</strong>4 拍一邊，<strong>舉旁腿時手上五位！</strong><br>
+                            • <span class="text-pink-300 font-bold">1–2拍 右Passé</span> → <span class="text-sky-300 font-bold">3–4拍 右旁舉(手上五位)</span> → <span class="text-pink-300 font-bold">5–6拍 左Passé</span> → <span class="text-sky-300 font-bold">7–8拍 左旁舉(手上五位)</span>
+                        </p>
+                        <div class="text-[11px] text-emerald-300 font-bold bg-emerald-950/45 border border-emerald-400/30 rounded-lg px-2.5 py-1.5">
+                            🔁 整組重複：做完 Part 1 ＋ Part 2 後，要「回到 Part 1 ＋ Part 2」整組再重複一次！
+                        </div>
+                    </div>
+
+                    <!-- 3. Part 3：轉圈練習（1×8 拍：1–4拍 Soutenu + 5–8拍 Piqué turns，重複兩次） -->
+                    <div onclick="selectStageSection(5)" class="inset-well rounded-xl p-3.5 space-y-2.5 cursor-pointer hover:border-gold-400/50 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-gold-300">
+                                🔄 【Part 3】轉圈練習（1×8 拍，總共做兩次）
+                            </span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-crimson-600/80 text-white font-bold">點此看示範</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                            <!-- 動作 1：Soutenu 1拍轉1個（1–4拍） -->
+                            <div class="bg-stage-900/90 p-2.5 rounded-lg border border-white/10 space-y-1.5" onclick="event.stopPropagation(); selectStageSection(5)">
+                                <div class="font-bold text-amber-300">1–4 拍｜Soutenu（1 拍轉 1 個，4 拍轉完 4 人）</div>
+                                <div class="flex items-center gap-1">
+                                    <span class="text-[11px] text-stone-400 shrink-0">1~4拍順序：</span>
+                                    <select id="soutenuOrderSelect" onchange="updateSoutenuOrder(this.value)"
+                                        class="flex-1 px-2 py-1 rounded bg-stage-950 border border-gold-400/35 text-white text-xs focus:outline-none">
+                                        <option value="1,2,3,4">1拍:1號 → 2拍:2號 → 3拍:3號 → 4拍:4號</option>
+                                        <option value="1,3,5,2">1拍:1號 → 2拍:3號 → 3拍:5號 → 4拍:2號</option>
+                                        <option value="2,4,1,3">1拍:2號 → 2拍:4號 → 3拍:1號 → 4拍:3號</option>
+                                        <option value="4,3,2,1">1拍:4號 → 2拍:3號 → 3拍:2號 → 4拍:1號</option>
+                                        <option value="1,2,4,5">1拍:1號 → 2拍:2號 → 3拍:4號 → 4拍:5號</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- 動作 2：Piqué turns 5–8拍轉4次換位 -->
+                            <div class="bg-stage-900/90 p-2.5 rounded-lg border border-white/10 space-y-1.5" onclick="event.stopPropagation(); selectStageSection(5)">
+                                <div class="font-bold text-sky-300">5–8 拍｜Piqué turns（1 拍轉 1 圈×4，位移到下一位）</div>
+                                <div class="flex items-center gap-1">
+                                    <span class="text-[11px] text-stone-400 shrink-0">換位路線：</span>
+                                    <select id="piqueRouteSelect" onchange="updatePiqueRoute(this.value)"
+                                        class="flex-1 px-2 py-1 rounded bg-stage-950 border border-gold-400/35 text-white text-xs focus:outline-none">
+                                        <option value="swap_front_back">順時針輪轉一格（位移到下一位）</option>
+                                        <option value="circle_swap">繞圓圈轉 4 圈位移到下一位</option>
+                                        <option value="diagonal_cross">前後對角交叉位移到下一位</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-[11px] text-emerald-300 font-bold bg-emerald-950/45 border border-emerald-400/30 rounded-lg px-2.5 py-1.5">
+                            🔁 轉圈重複：1–4拍 Soutenu ＋ 5–8拍 Piqué turns（共 8 拍）再重複一次，總共做兩次！
+                        </div>
+                    </div>
+
+                    <!-- 4. 隊形圖（完全對齊老師考卷：觀眾席在下方！） -->
+                    <div class="inset-well rounded-xl p-3.5 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm font-bold text-gold-300">📐 小組舞台隊形（觀眾席在下方）</span>
+                            <div class="flex items-center gap-1.5 text-[11px]">
+                                <button type="button" onclick="applyFormationPreset('two_rows')" class="px-2 py-1 rounded bg-white/10 hover:bg-gold-500/25 text-stone-200 transition">雙排陣</button>
+                                <button type="button" onclick="applyFormationPreset('v_shape')" class="px-2 py-1 rounded bg-white/10 hover:bg-gold-500/25 text-stone-200 transition">V字陣</button>
+                                <button type="button" onclick="applyFormationPreset('triangle')" class="px-2 py-1 rounded bg-white/10 hover:bg-gold-500/25 text-stone-200 transition">三角陣</button>
+                            </div>
+                        </div>
+
+                        <!-- 互動舞台隊形畫布（可拖曳調整站位，觀眾在下方） -->
+                        <div class="w-full rounded-xl bg-stage-950 border border-gold-400/30 p-2">
+                            <svg id="formationSvg" viewBox="0 0 440 190" class="w-full h-44 select-none">
+                                <!-- 由 JS 動態繪製 -->
+                            </svg>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-stone-400">
+                            <span>💡 提示：可直接拖曳舞台上的號碼圓圈調整位置，或點擊切換跪／站！</span>
+                            <span class="flex items-center gap-2">
+                                <span class="text-pink-400 font-bold">● 跪姿</span>
+                                <span class="text-sky-400 font-bold">● 站姿</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="w-full py-4 text-center text-[11px] text-stone-400 border-t border-white/10 mt-auto">
+        國中表演藝術數位學習教材｜《胡桃鉗》士兵進行曲芭蕾小組測驗視覺導航系統
+    </footer>
+
+    <script>
+        /* =====================================================================
+         * 1. 全流程 7 階段結構定義（精準對應《芭蕾小組考試.docx》每一項要求）
+         * ===================================================================== */
+        const EXAM_STAGES = [
+            {
+                id: 0,
+                badge: '預備姿勢',
+                shortName: '預備姿勢',
+                beatsLabel: '前奏 5–8 拍',
+                title: '預備姿勢｜跪姿號碼 ／ 站姿號碼定格',
+                tip: '音樂前奏響起時，跪姿號碼單膝跪地、站姿號碼雙腳站穩第一位置，所有人上手臂架起、脊椎向上拔高，微笑看著觀眾！'
+            },
+            {
+                id: 1,
+                badge: 'Part 1 ①',
+                shortName: '手部運行①',
+                beatsLabel: '1×8 拍',
+                title: 'Part 1（第 1 次）｜手部運行 Port de bras（每 2 拍一個）',
+                tip: '依照小組排好的 4 個手部位置，每 2 拍換一個手位，眼睛跟著「頭看方向」轉動！手臂移動時想像在水中的阻力，保持圓潤不塌陷。'
+            },
+            {
+                id: 2,
+                badge: 'Part 2 ①',
+                shortName: '腿部動作①',
+                beatsLabel: '1×8 拍',
+                title: 'Part 2（第 1 次）｜Passé ＆ À La Seconde（4 拍一邊）',
+                tip: '1–2 拍右腳吸起做 Passé（腳尖貼左膝蓋），3–4 拍右腳向旁延伸舉起，同時「雙手打開上五位」！5–6 拍換左腳 Passé，7–8 拍左腳旁舉＋手上五位。'
+            },
+            {
+                id: 3,
+                badge: 'Part 1 ②',
+                shortName: '手部(重複)',
+                beatsLabel: '重複 1×8',
+                title: 'Part 1（第 2 次重複）｜回到手部運行 Port de bras',
+                tip: '「以上動作重複兩次！」做完 Part 2 腿部動作後，要回到 Part 1 把 4 個手部運行與頭看方向再完整做一次！'
+            },
+            {
+                id: 4,
+                badge: 'Part 2 ②',
+                shortName: '腿部(重複)',
+                beatsLabel: '重複 1×8',
+                title: 'Part 2（第 2 次重複）｜再接一次腿部動作 Passé ＆ 旁舉',
+                tip: '接著把 Part 2 腿部動作再做一次：1–4 拍右邊（Passé → 旁舉手上五位），5–8 拍左邊（Passé → 旁舉手上五位），這樣 Part 1 ＋ Part 2 就完整重複兩次囉！'
+            },
+            {
+                id: 5,
+                badge: 'Part 3 ①',
+                shortName: '轉圈組合①',
+                beatsLabel: '1×8 拍',
+                title: 'Part 3（第 1 次｜8 拍）｜1–4拍 Soutenu ＋ 5–8拍 Piqué turns',
+                tip: '1–4 拍是 Soutenu「1 拍轉 1 個」（第1拍第1人、第2拍第2人、第3拍第3人、第4拍第4人，4 拍就轉完全部的人）；5–8 拍緊接 Piqué turns「1 拍轉 1 圈共 4 次」，邊轉邊位移到下一個人的位置！'
+            },
+            {
+                id: 6,
+                badge: 'Part 3 ②',
+                shortName: '轉圈(重複)',
+                beatsLabel: '重複 1×8',
+                title: 'Part 3（第 2 次重複｜8 拍）｜再做一次 Soutenu ＋ Piqué turns',
+                tip: '轉圈練習總共 8 拍，再完整重複一次（總共做兩次）：1–4 拍 Soutenu（1拍轉1人×4）→ 5–8 拍 Piqué turns（轉 4 次位移到下一個人的位置），最後定格漂亮 Ending！'
+            }
+        ];
+
+        const HAND_POSITIONS = ['預備位', '一位手', '二位手', '三位手', '四位手', '五位手'];
+        const HEAD_DIRECTIONS = ['看正面', '看左邊', '看右邊', '看斜上方'];
+
+        const SELF_CHECK_ITEMS = [
+            { id: 'c1', label: '芭蕾美學', desc: '上手臂架起撐圓、身體拔高、想像水中阻力' },
+            { id: 'c2', label: '熟記動作', desc: '記熟 Part 1 手位、Part 2×2 與 Part 3×2 順序' },
+            { id: 'c3', label: '音樂性', desc: '每 2 拍／4 拍精準踩在進行曲拍點上' },
+            { id: 'c4', label: '自信表現', desc: '抬頭挺胸、眼神有神、大方展現笑容' },
+            { id: 'c5', label: '臨場反應', desc: '若小忘記不慌張、不笑場，自然銜接隊形' }
+        ];
+
+        /* =====================================================================
+         * 2. 應用程式狀態管理
+         * ===================================================================== */
+        const state = {
+            activeStage: 0,         // 0..6
+            fullRunMode: false,     // true = 從頭連播 0->6
+            isPlaying: true,
+            speedMultiplier: 0.75,  // 0.5x ~ 1.25x 速度倍率（1.0x = 120 BPM）
+            lockedBeatIdx: null,    // 0..3 單格定格
+            beatPhase: 0,
+            lastFrameTs: 0,
+            audioEnabled: false,
+            musicMode: 'march_mp3', // 'march_mp3' | 'synth' | 'file' | 'youtube'
+            customAudioUrl: null,
+            lastAudioBeat: -1,
+            subBeatTimers: [],
+
+            // 小組規劃單資料
+            className: '',
+            groupName: '',
+            members: [
+                { num: 1, name: '', posture: 'kneel', x: 110, y: 118 },
+                { num: 2, name: '', posture: 'kneel', x: 220, y: 118 },
+                { num: 3, name: '', posture: 'kneel', x: 330, y: 118 },
+                { num: 4, name: '', posture: 'stand', x: 110, y: 52 },
+                { num: 5, name: '', posture: 'stand', x: 220, y: 52 },
+                { num: 6, name: '', posture: 'stand', x: 330, y: 52 }
+            ],
+            part1Steps: [
+                { hand: '預備位', head: '看正面' },
+                { hand: '一位手', head: '看左邊' },
+                { hand: '二位手', head: '看右邊' },
+                { hand: '五位手', head: '看斜上方' }
+            ],
+            soutenuOrder: '1,2,3,4',
+            piqueRoute: 'swap_front_back',
+            selfChecks: {
+                c1: false,
+                c2: false,
+                c3: false,
+                c4: false,
+                c5: false
+            },
+            draggingMemberIdx: null
+        };
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toastBox');
+            if (!box) return;
+            const el = document.createElement('div');
+            const colors = {
+                info: 'bg-stage-900/95 border-gold-400/50 text-gold-200',
+                success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-200',
+                warn: 'bg-amber-950/95 border-amber-400/60 text-amber-200'
+            };
+            el.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium backdrop-blur-md animate-fade ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.3s';
+                setTimeout(() => el.remove(), 300);
+            }, 2600);
+        }
+
+        /* =====================================================================
+         * 3. 音樂播放引擎（預設載入 GitHub 同資料夾 ./march.mp3 ＋ 內建交響備援）
+         * ===================================================================== */
+        let marchLeadSynth = null;
+        let marchBassSynth = null;
+        let globalMarchStep = 0;
+        const customAudioEl = document.getElementById('customAudioPlayer');
+
+        // 若在尚無 march.mp3 的預覽環境開啟，自動無縫切換回內建交響合成版避免無聲
+        customAudioEl.addEventListener('error', () => {
+            if (state.musicMode === 'march_mp3') {
+                state.musicMode = 'synth';
+                updateMusicSourceButtons();
+                const lbl = document.getElementById('activeMusicLabel');
+                if (lbl) lbl.textContent = '內建《士兵進行曲》交響版';
+                if (state.audioEnabled) {
+                    ensureSynthsReady();
+                }
+            }
+        });
+
+        function updateMusicSourceButtons() {
+            const activeCls = 'px-2 py-1 rounded-lg bg-gold-500/25 border border-gold-400/50 text-gold-200 text-[11px] font-bold transition';
+            const normalCls = 'px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-stone-200 text-[11px] font-bold transition';
+            const btnMp3 = document.getElementById('btnUseGithubMp3');
+            const btnSynth = document.getElementById('btnUseSynth');
+            if (btnMp3) btnMp3.className = state.musicMode === 'march_mp3' ? activeCls : normalCls;
+            if (btnSynth) btnSynth.className = state.musicMode === 'synth' ? activeCls : normalCls;
+        }
+
+        // 柴可夫斯基《士兵進行曲》32 拍（4×8拍）主旋律與進行曲低音節奏（備援使用）
+        const MARCH_MELODY_32 = [
+            { beat: 'G4', eighth: 'D4', bass: 'G2' }, { beat: 'G4', eighth: null, bass: 'D3' },
+            { beat: 'A4', eighth: 'B4', bass: 'G2' }, { beat: 'G4', eighth: null, bass: 'D3' },
+            { beat: 'B4', eighth: 'D5', bass: 'G2' }, { beat: 'C5', eighth: 'B4', bass: 'D3' },
+            { beat: 'A4', eighth: 'G4', bass: 'D2' }, { beat: 'F#4', eighth: 'D4', bass: 'D3' },
+
+            { beat: 'G4', eighth: 'D4', bass: 'G2' }, { beat: 'G4', eighth: null, bass: 'D3' },
+            { beat: 'A4', eighth: 'B4', bass: 'G2' }, { beat: 'D5', eighth: null, bass: 'D3' },
+            { beat: 'C5', eighth: 'A4', bass: 'D2' }, { beat: 'F#4', eighth: 'A4', bass: 'D3' },
+            { beat: 'G4', eighth: null, bass: 'G2' }, { beat: null, eighth: null, bass: 'D3' },
+
+            { beat: 'D5', eighth: 'B4', bass: 'G2' }, { beat: 'D5', eighth: null, bass: 'D3' },
+            { beat: 'E5', eighth: 'F#5', bass: 'C3' }, { beat: 'G5', eighth: null, bass: 'G3' },
+            { beat: 'F#5', eighth: 'E5', bass: 'D3' }, { beat: 'D5', eighth: 'C5', bass: 'A2' },
+            { beat: 'B4', eighth: 'A4', bass: 'G2' }, { beat: 'G4', eighth: null, bass: 'D3' },
+
+            { beat: 'A4', eighth: 'B4', bass: 'D2' }, { beat: 'C5', eighth: 'A4', bass: 'D3' },
+            { beat: 'B4', eighth: 'C5', bass: 'G2' }, { beat: 'D5', eighth: 'B4', bass: 'G3' },
+            { beat: 'C5', eighth: 'A4', bass: 'D2' }, { beat: 'F#4', eighth: 'A4', bass: 'D3' },
+            { beat: 'G4', eighth: null, bass: 'G2' }, { beat: null, eighth: null, bass: 'G2' }
+        ];
+
+        function clearSubBeatTimers() {
+            state.subBeatTimers.forEach(id => clearTimeout(id));
+            state.subBeatTimers = [];
+        }
+
+        async function ensureSynthsReady() {
+            if (typeof Tone === 'undefined') return;
+            if (Tone.context && Tone.context.state !== 'running') {
+                await Tone.start();
+            }
+            if (!marchLeadSynth) {
+                marchLeadSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.015, decay: 0.14, sustain: 0.18, release: 0.25 }
+                }).toDestination();
+                marchLeadSynth.volume.value = -9;
+            }
+            if (!marchBassSynth) {
+                marchBassSynth = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.15 }
+                }).toDestination();
+                marchBassSynth.volume.value = -11;
+            }
+        }
+
+        async function toggleAudioGuide() {
+            state.audioEnabled = !state.audioEnabled;
+            const icon = document.getElementById('audioIcon');
+            const text = document.getElementById('audioText');
+            const btn = document.getElementById('btnAudioToggle');
+
+            if (state.audioEnabled) {
+                if (state.musicMode === 'march_mp3' || state.musicMode === 'file') {
+                    if (state.musicMode === 'march_mp3' && !customAudioEl.src.endsWith('march.mp3')) {
+                        customAudioEl.src = './march.mp3';
+                    }
+                    customAudioEl.preservesPitch = true;
+                    customAudioEl.playbackRate = state.speedMultiplier;
+                    try {
+                        await customAudioEl.play();
+                    } catch (e) {
+                        state.musicMode = 'synth';
+                        updateMusicSourceButtons();
+                        document.getElementById('activeMusicLabel').textContent = '內建《士兵進行曲》交響版';
+                        await ensureSynthsReady();
+                    }
+                } else {
+                    try { await ensureSynthsReady(); } catch (e) {}
+                }
+                icon.textContent = '🔊';
+                text.textContent = '音樂播放中';
+                btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5';
+                const label = state.musicMode === 'march_mp3'
+                    ? '已播放 GitHub 音檔 march.mp3（調整速度滑桿可同步變速）！'
+                    : (state.musicMode === 'file' ? '已同步播放匯入的 MP3 音樂！' : '已開啟內建《士兵進行曲》節拍音樂！');
+                showToast(label, 'success');
+            } else {
+                clearSubBeatTimers();
+                customAudioEl.pause();
+                icon.textContent = '🔇';
+                text.textContent = '播放進行曲音樂';
+                btn.className = 'px-3.5 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5';
+            }
+        }
+
+        function restartAudioFromBeginning() {
+            globalMarchStep = 0;
+            if (state.musicMode === 'march_mp3' || state.musicMode === 'file') {
+                customAudioEl.currentTime = 0;
+                if (!state.audioEnabled) {
+                    toggleAudioGuide();
+                } else {
+                    customAudioEl.play().catch(() => {});
+                }
+            } else if (!state.audioEnabled) {
+                toggleAudioGuide();
+            }
+            showToast('⏮️ 音樂已從頭開始播放！', 'info');
+        }
+
+        function triggerBeatSound(beatIndexZeroBased) {
+            if (!state.audioEnabled || state.musicMode !== 'synth' || !marchLeadSynth) return;
+            try {
+                const stepObj = MARCH_MELODY_32[globalMarchStep % MARCH_MELODY_32.length];
+                globalMarchStep++;
+                const beatDurationSec = 1 / (2.0 * state.speedMultiplier);
+                const noteDur = Math.min(0.24, beatDurationSec * 0.45);
+
+                if (stepObj.beat) marchLeadSynth.triggerAttackRelease(stepObj.beat, noteDur);
+                if (stepObj.bass && marchBassSynth) marchBassSynth.triggerAttackRelease(stepObj.bass, noteDur);
+
+                if (stepObj.eighth) {
+                    const tid = setTimeout(() => {
+                        if (state.audioEnabled && state.musicMode === 'synth' && marchLeadSynth) {
+                            try { marchLeadSynth.triggerAttackRelease(stepObj.eighth, noteDur * 0.85); } catch (e) {}
+                        }
+                    }, Math.round(beatDurationSec * 500));
+                    state.subBeatTimers.push(tid);
+                }
+            } catch (e) {}
+        }
+
+        function setSpeedMultiplier(mult) {
+            const clamped = Math.max(0.5, Math.min(1.25, mult));
+            state.speedMultiplier = clamped;
+            const bpm = Math.round(120 * clamped);
+
+            const slider = document.getElementById('speedRangeSlider');
+            if (slider) slider.value = String(clamped);
+
+            const badge = document.getElementById('speedBadgeTop');
+            if (badge) badge.textContent = `${clamped.toFixed(2).replace(/\.00$/, '.0')}x · ${bpm} BPM`;
+
+            document.querySelectorAll('.spd-preset').forEach(btn => {
+                const btnVal = parseFloat(btn.dataset.spd);
+                if (Math.abs(btnVal - clamped) < 0.01) {
+                    btn.className = 'spd-preset px-2 py-0.5 rounded bg-gold-500 text-stage-950 text-[11px] font-bold transition';
+                } else {
+                    btn.className = 'spd-preset px-2 py-0.5 rounded bg-white/10 hover:bg-gold-500/25 text-[11px] font-bold text-stone-300 transition';
+                }
+            });
+
+            if (customAudioEl) {
+                customAudioEl.preservesPitch = true;
+                customAudioEl.playbackRate = clamped;
+            }
+        }
+
+        function useGitHubMarchMp3() {
+            state.musicMode = 'march_mp3';
+            clearSubBeatTimers();
+            document.getElementById('youtubeEmbedContainer').classList.add('hidden');
+            document.getElementById('youtubeEmbedContainer').innerHTML = '';
+            document.getElementById('activeMusicLabel').textContent = 'march.mp3（GitHub 預設音檔）';
+            updateMusicSourceButtons();
+
+            customAudioEl.src = './march.mp3';
+            customAudioEl.preservesPitch = true;
+            customAudioEl.playbackRate = state.speedMultiplier;
+            if (state.audioEnabled) {
+                customAudioEl.play().catch(() => {});
+            }
+            showToast('已切換為 GitHub 專案音檔 ./march.mp3！', 'success');
+        }
+
+        function useBuiltInSynthMusic() {
+            state.musicMode = 'synth';
+            customAudioEl.pause();
+            document.getElementById('youtubeEmbedContainer').classList.add('hidden');
+            document.getElementById('youtubeEmbedContainer').innerHTML = '';
+            document.getElementById('activeMusicLabel').textContent = '內建《士兵進行曲》交響版';
+            updateMusicSourceButtons();
+            if (state.audioEnabled) ensureSynthsReady();
+            showToast('已切換回內建《士兵進行曲》交響合成版！', 'info');
+        }
+
+        function handleAudioFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (state.customAudioUrl) URL.revokeObjectURL(state.customAudioUrl);
+            state.customAudioUrl = URL.createObjectURL(file);
+            state.musicMode = 'file';
+            clearSubBeatTimers();
+
+            document.getElementById('youtubeEmbedContainer').classList.add('hidden');
+            document.getElementById('youtubeEmbedContainer').innerHTML = '';
+            document.getElementById('activeMusicLabel').textContent = `📂 ${file.name}`;
+            updateMusicSourceButtons();
+
+            customAudioEl.src = state.customAudioUrl;
+            customAudioEl.preservesPitch = true;
+            customAudioEl.playbackRate = state.speedMultiplier;
+
+            if (!state.audioEnabled) {
+                toggleAudioGuide();
+            } else {
+                customAudioEl.play().catch(() => {});
+            }
+            showToast(`已載入「${file.name}」，調整上方速度滑桿會同步變速！`, 'success');
+            event.target.value = '';
+        }
+
+        function toggleEmbedUrlDrawer() {
+            const drawer = document.getElementById('embedUrlDrawer');
+            drawer.classList.toggle('hidden');
+        }
+
+        function extractYouTubeId(url) {
+            const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+            return match ? match[1] : null;
+        }
+
+        function embedMusicFromUrl() {
+            const rawUrl = document.getElementById('embedMusicUrlInput').value.trim();
+            if (!rawUrl) {
+                showToast('請先貼上 YouTube 網址或音訊連結！', 'warn');
+                return;
+            }
+            const ytId = extractYouTubeId(rawUrl);
+            if (ytId) {
+                state.musicMode = 'youtube';
+                clearSubBeatTimers();
+                customAudioEl.pause();
+                const ytBox = document.getElementById('youtubeEmbedContainer');
+                ytBox.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0" title="嵌入音樂播放器" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                ytBox.classList.remove('hidden');
+                document.getElementById('activeMusicLabel').textContent = '▶️ 已嵌入 YouTube 音樂';
+                updateMusicSourceButtons();
+                showToast('已成功嵌入 YouTube 播放器！', 'success');
+            } else {
+                state.musicMode = 'file';
+                clearSubBeatTimers();
+                document.getElementById('youtubeEmbedContainer').classList.add('hidden');
+                document.getElementById('youtubeEmbedContainer').innerHTML = '';
+                customAudioEl.src = rawUrl;
+                customAudioEl.preservesPitch = true;
+                customAudioEl.playbackRate = state.speedMultiplier;
+                document.getElementById('activeMusicLabel').textContent = '🔗 外部音訊串流';
+                updateMusicSourceButtons();
+                if (!state.audioEnabled) toggleAudioGuide();
+                else customAudioEl.play().catch(() => showToast('此網址無法直接播放，請改用 MP3 檔案或 YouTube 連結', 'warn'));
+            }
+        }
+
+        /* =====================================================================
+         * 4. 全景流程地圖與段落切換控制
+         * ===================================================================== */
+        function renderFlowTimeline() {
+            const grid = document.getElementById('flowTimelineGrid');
+            if (!grid) return;
+            grid.innerHTML = EXAM_STAGES.map((st, idx) => {
+                const isActive = state.activeStage === idx;
+                return `
+                    <button type="button" onclick="selectStageSection(${idx}, false)"
+                        class="text-left p-2.5 rounded-xl border-2 transition flex flex-col justify-between gap-1 ${
+                            isActive
+                                ? 'bg-gold-500/25 border-gold-400 shadow-lg scale-[1.02]'
+                                : 'bg-stage-950/75 border-white/10 hover:border-gold-400/40'
+                        }">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isActive ? 'bg-gold-400 text-stage-950' : 'bg-crimson-600/80 text-white'}">
+                                ${idx + 1}. ${st.badge}
+                            </span>
+                            <span class="text-[10px] text-stone-400">${st.beatsLabel}</span>
+                        </div>
+                        <div class="font-bold text-xs ${isActive ? 'text-gold-200' : 'text-stone-100'} truncate mt-0.5">
+                            ${st.shortName}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectStageSection(stageIdx, keepFullRun = false) {
+            state.activeStage = stageIdx;
+            if (!keepFullRun) {
+                state.fullRunMode = false;
+                updateFullRunBtn();
+            }
+            state.lockedBeatIdx = null;
+            state.beatPhase = 0;
+            const unlockBtn = document.getElementById('btnUnlockBeat');
+            if (unlockBtn) unlockBtn.classList.add('hidden');
+
+            const st = EXAM_STAGES[stageIdx];
+            document.getElementById('stageSectionBadge').textContent = st.badge;
+            document.getElementById('stageSectionTitle').textContent = st.title;
+            document.getElementById('stagePlainTipBox').innerHTML = `💡 <strong>本段動作重點：</strong>${st.tip}`;
+
+            renderFlowTimeline();
+            renderBeatCardsForStage(stageIdx);
+        }
+
+        function startFullRunThrough() {
+            state.fullRunMode = !state.fullRunMode;
+            if (state.fullRunMode) {
+                state.isPlaying = true;
+                updatePlayPauseBtn();
+                selectStageSection(0, true);
+                if (state.musicMode === 'march_mp3' || state.musicMode === 'file') {
+                    customAudioEl.currentTime = 0;
+                    if (!state.audioEnabled) toggleAudioGuide();
+                    else customAudioEl.play().catch(() => {});
+                }
+                showToast('▶️ 開始從頭連播完整測驗流程（同步播放 march.mp3）！', 'success');
+            }
+            updateFullRunBtn();
+        }
+
+        function updateFullRunBtn() {
+            const btn = document.getElementById('btnFullRun');
+            if (!btn) return;
+            if (state.fullRunMode) {
+                btn.className = 'px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5';
+                btn.innerHTML = '<span>⏹️</span><span>停止連播（目前全曲連跑中）</span>';
+            } else {
+                btn.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5';
+                btn.innerHTML = '<span>▶️</span><span>從頭連播完整測驗（7×8拍）</span>';
+            }
+        }
+
+        function togglePlayPause() {
+            state.isPlaying = !state.isPlaying;
+            if ((state.musicMode === 'march_mp3' || state.musicMode === 'file') && state.audioEnabled) {
+                if (state.isPlaying) customAudioEl.play().catch(() => {});
+                else customAudioEl.pause();
+            }
+            updatePlayPauseBtn();
+        }
+
+        function updatePlayPauseBtn() {
+            const btn = document.getElementById('btnPlayPause');
+            if (!btn) return;
+            if (state.isPlaying) {
+                btn.textContent = '⏸️ 暫停';
+                btn.className = 'px-2.5 py-1 rounded-lg bg-gold-500 text-stage-950 text-xs font-bold transition';
+            } else {
+                btn.textContent = '▶️ 播放';
+                btn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold transition';
+            }
+        }
+
+        function getBeatCardsData(stageIdx) {
+            const p1 = state.part1Steps;
+            const sOrder = state.soutenuOrder.split(',');
+            if (stageIdx === 0) {
+                const kneelNums = state.members.filter(m => m.posture === 'kneel').map(m => `${m.num}號`).join('、') || '無';
+                const standNums = state.members.filter(m => m.posture === 'stand').map(m => `${m.num}號`).join('、') || '無';
+                return [
+                    { beat: '1–2 拍', title: '就位預備', sub: '站穩第一位置' },
+                    { beat: '3–4 拍', title: `跪姿:${kneelNums}`, sub: '單膝跪地挺拔' },
+                    { beat: '5–6 拍', title: `站姿:${standNums}`, sub: '上手臂架起' },
+                    { beat: '7–8 拍', title: '微笑定格', sub: '準備接 Part 1' }
+                ];
+            }
+            if (stageIdx === 1 || stageIdx === 3) {
+                return [
+                    { beat: '1–2 拍', title: p1[0].hand, sub: p1[0].head },
+                    { beat: '3–4 拍', title: p1[1].hand, sub: p1[1].head },
+                    { beat: '5–6 拍', title: p1[2].hand, sub: p1[2].head },
+                    { beat: '7–8 拍', title: p1[3].hand, sub: p1[3].head }
+                ];
+            }
+            if (stageIdx === 2 || stageIdx === 4) {
+                return [
+                    { beat: '1–2 拍', title: '右 Passé', sub: '右腳尖貼左膝' },
+                    { beat: '3–4 拍', title: '右旁舉＋五位手', sub: 'À La Seconde' },
+                    { beat: '5–6 拍', title: '左 Passé', sub: '左腳尖貼右膝' },
+                    { beat: '7–8 拍', title: '左旁舉＋五位手', sub: 'À La Seconde' }
+                ];
+            }
+            // stageIdx === 5 || stageIdx === 6 (Part 3: 1-4 Soutenu + 5-8 Piqué turns)
+            return [
+                { beat: '1–2 拍', title: `Soutenu①②`, sub: `1拍:${sOrder[0]}號・2拍:${sOrder[1]}號` },
+                { beat: '3–4 拍', title: `Soutenu③④`, sub: `3拍:${sOrder[2]}號・4拍:${sOrder[3]}號` },
+                { beat: '5–6 拍', title: 'Piqué 轉①②', sub: '吸腿轉圈位移' },
+                { beat: '7–8 拍', title: 'Piqué 轉③④', sub: '到達下一位定格' }
+            ];
+        }
+
+        function renderBeatCardsForStage(stageIdx) {
+            const grid = document.getElementById('beatCardsGrid');
+            if (!grid) return;
+            const cards = getBeatCardsData(stageIdx);
+            grid.innerHTML = cards.map((c, i) => `
+                <button type="button" id="beatCard-${i}" onclick="lockBeat(${i})"
+                    class="rounded-xl bg-stage-950/90 border border-white/10 hover:border-gold-400/50 p-2 text-center transition">
+                    <div class="text-[10px] font-bold text-gold-400">${c.beat}</div>
+                    <div class="text-xs font-bold text-white truncate mt-0.5">${c.title}</div>
+                    <div class="text-[10px] text-stone-400 truncate">${c.sub}</div>
+                </button>
+            `).join('');
+        }
+
+        function lockBeat(idx) {
+            state.lockedBeatIdx = idx;
+            state.beatPhase = idx * 2 + 0.5;
+            document.getElementById('btnUnlockBeat').classList.remove('hidden');
+            highlightBeatCard(idx);
+        }
+
+        function unlockBeat() {
+            state.lockedBeatIdx = null;
+            document.getElementById('btnUnlockBeat').classList.add('hidden');
+        }
+
+        function highlightBeatCard(activeIdx) {
+            for (let i = 0; i < 4; i++) {
+                const el = document.getElementById(`beatCard-${i}`);
+                if (!el) continue;
+                if (i === activeIdx) {
+                    el.className = 'rounded-xl bg-gold-500/25 border-2 border-gold-400 p-2 text-center transition active-beat-pill';
+                } else {
+                    el.className = 'rounded-xl bg-stage-950/90 border border-white/10 hover:border-gold-400/50 p-2 text-center transition opacity-75';
+                }
+            }
+        }
+
+        /* =====================================================================
+         * 5. 右側小組互動規劃單渲染與互動
+         * ===================================================================== */
+        function syncGroupMeta() {
+            state.className = document.getElementById('inClass').value.trim();
+            state.groupName = document.getElementById('inGroup').value.trim();
+        }
+
+        function renderMembersPlanner() {
+            const grid = document.getElementById('membersPlannerGrid');
+            if (!grid) return;
+            grid.innerHTML = state.members.map((m, idx) => {
+                const isKneel = m.posture === 'kneel';
+                return `
+                    <div class="flex items-center gap-1.5 bg-stage-900/90 p-2 rounded-xl border border-white/10 text-xs">
+                        <span class="w-5 h-5 rounded-full ${isKneel ? 'bg-pink-600' : 'bg-sky-600'} text-white font-bold flex items-center justify-center text-[10px] shrink-0">
+                            ${m.num}
+                        </span>
+                        <input type="text" maxlength="6" value="${m.name}" placeholder="${m.num}號姓名"
+                            oninput="updateMemberName(${idx}, this.value)"
+                            class="w-full min-w-0 px-1.5 py-1 rounded bg-stage-950 border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400">
+                        <button type="button" onclick="toggleMemberPosture(${idx})"
+                            class="px-2 py-1 rounded text-[10px] font-bold shrink-0 transition ${
+                                isKneel
+                                    ? 'bg-pink-500/25 text-pink-200 border border-pink-400/40'
+                                    : 'bg-sky-500/25 text-sky-200 border border-sky-400/40'
+                            }">
+                            ${isKneel ? '跪姿' : '站姿'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateMemberName(idx, val) {
+            state.members[idx].name = val.trim();
+            renderFormationSvg();
+        }
+
+        function toggleMemberPosture(idx) {
+            state.members[idx].posture = state.members[idx].posture === 'kneel' ? 'stand' : 'kneel';
+            renderMembersPlanner();
+            renderFormationSvg();
+            if (state.activeStage === 0) renderBeatCardsForStage(0);
+        }
+
+        function renderPart1Selectors() {
+            const grid = document.getElementById('part1SelectorsGrid');
+            if (!grid) return;
+            const beatLabels = ['1–2 拍', '3–4 拍', '5–6 拍', '7–8 拍'];
+            grid.innerHTML = state.part1Steps.map((stepObj, idx) => `
+                <div onclick="event.stopPropagation(); selectStageSection(1)" class="bg-stage-900/90 p-2.5 rounded-xl border border-white/10 space-y-1.5">
+                    <div class="text-[11px] font-bold text-gold-400">${beatLabels[idx]}</div>
+                    <select onchange="updatePart1Step(${idx}, 'hand', this.value)"
+                        class="w-full px-2 py-1 rounded bg-stage-950 border border-gold-400/35 text-white text-xs font-bold focus:outline-none">
+                        ${HAND_POSITIONS.map(hp => `<option value="${hp}" ${stepObj.hand === hp ? 'selected' : ''}>${hp}</option>`).join('')}
+                    </select>
+                    <select onchange="updatePart1Step(${idx}, 'head', this.value)"
+                        class="w-full px-2 py-1 rounded bg-stage-950 border border-white/15 text-stone-300 text-[11px] focus:outline-none">
+                        ${HEAD_DIRECTIONS.map(hd => `<option value="${hd}" ${stepObj.head === hd ? 'selected' : ''}>頭：${hd}</option>`).join('')}
+                    </select>
+                </div>
+            `).join('');
+        }
+
+        function updatePart1Step(idx, field, val) {
+            state.part1Steps[idx][field] = val;
+            if (state.activeStage === 1 || state.activeStage === 3) {
+                renderBeatCardsForStage(state.activeStage);
+            }
+        }
+
+        function updateSoutenuOrder(val) {
+            state.soutenuOrder = val;
+            if (state.activeStage === 5 || state.activeStage === 6) {
+                renderBeatCardsForStage(state.activeStage);
+            }
+        }
+
+        function updatePiqueRoute(val) {
+            state.piqueRoute = val;
+        }
+
+        function renderSelfCheckList() {
+            const grid = document.getElementById('selfCheckGrid');
+            if (!grid) return;
+            grid.innerHTML = SELF_CHECK_ITEMS.map(item => {
+                const checked = Boolean(state.selfChecks[item.id]);
+                return `
+                    <button type="button" onclick="toggleSelfCheck('${item.id}')"
+                        class="text-left p-2.5 rounded-xl border transition flex items-start gap-2 ${
+                            checked
+                                ? 'bg-emerald-950/60 border-emerald-400/50 text-emerald-100'
+                                : 'bg-stage-950/75 border-white/10 hover:border-gold-400/40 text-stone-300'
+                        }">
+                        <span class="font-bold text-sm shrink-0">${checked ? '☑️' : '⬜'}</span>
+                        <div class="min-w-0">
+                            <div class="font-bold text-gold-300">${item.label}</div>
+                            <div class="text-[11px] text-stone-300 leading-snug">${item.desc}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleSelfCheck(id) {
+            state.selfChecks[id] = !state.selfChecks[id];
+            renderSelfCheckList();
+        }
+
+        function resetAllSettings() {
+            state.members = [
+                { num: 1, name: state.members[0].name, posture: 'kneel', x: 110, y: 118 },
+                { num: 2, name: state.members[1].name, posture: 'kneel', x: 220, y: 118 },
+                { num: 3, name: state.members[2].name, posture: 'kneel', x: 330, y: 118 },
+                { num: 4, name: state.members[3].name, posture: 'stand', x: 110, y: 52 },
+                { num: 5, name: state.members[4].name, posture: 'stand', x: 220, y: 52 },
+                { num: 6, name: state.members[5].name, posture: 'stand', x: 330, y: 52 }
+            ];
+            state.part1Steps = [
+                { hand: '預備位', head: '看正面' },
+                { hand: '一位手', head: '看左邊' },
+                { hand: '二位手', head: '看右邊' },
+                { hand: '五位手', head: '看斜上方' }
+            ];
+            state.soutenuOrder = '1,2,3,4';
+            state.piqueRoute = 'swap_front_back';
+            document.getElementById('soutenuOrderSelect').value = '1,2,3,4';
+            document.getElementById('piqueRouteSelect').value = 'swap_front_back';
+
+            renderMembersPlanner();
+            renderPart1Selectors();
+            renderFormationSvg();
+            renderBeatCardsForStage(state.activeStage);
+            showToast('已恢復預設範例配置！', 'info');
+        }
+
+        /* =====================================================================
+         * 6. 互動舞台隊形 SVG（觀眾席在下方，可拖曳與點擊切換跪/站）
+         * ===================================================================== */
+        function applyFormationPreset(preset) {
+            const coords = {
+                two_rows: [
+                    { x: 110, y: 118, posture: 'kneel' }, { x: 220, y: 118, posture: 'kneel' }, { x: 330, y: 118, posture: 'kneel' },
+                    { x: 110, y: 52, posture: 'stand' }, { x: 220, y: 52, posture: 'stand' }, { x: 330, y: 52, posture: 'stand' }
+                ],
+                v_shape: [
+                    { x: 155, y: 122, posture: 'kneel' }, { x: 285, y: 122, posture: 'kneel' },
+                    { x: 85, y: 78, posture: 'stand' }, { x: 355, y: 78, posture: 'stand' },
+                    { x: 175, y: 44, posture: 'stand' }, { x: 265, y: 44, posture: 'stand' }
+                ],
+                triangle: [
+                    { x: 220, y: 126, posture: 'kneel' },
+                    { x: 150, y: 86, posture: 'kneel' }, { x: 290, y: 86, posture: 'kneel' },
+                    { x: 95, y: 44, posture: 'stand' }, { x: 220, y: 44, posture: 'stand' }, { x: 345, y: 44, posture: 'stand' }
+                ]
+            };
+            const list = coords[preset];
+            if (!list) return;
+            list.forEach((pt, idx) => {
+                state.members[idx].x = pt.x;
+                state.members[idx].y = pt.y;
+                state.members[idx].posture = pt.posture;
+            });
+            renderMembersPlanner();
+            renderFormationSvg();
+            if (state.activeStage === 0) renderBeatCardsForStage(0);
+        }
+
+        function renderFormationSvg() {
+            const svg = document.getElementById('formationSvg');
+            if (!svg) return;
+
+            const nodesHtml = state.members.map((m, idx) => {
+                const isKneel = m.posture === 'kneel';
+                const fill = isKneel ? '#db2777' : '#0284c7';
+                const label = m.name ? m.name.slice(0, 3) : `${m.num}號`;
+                return `
+                    <g class="cursor-grab active:cursor-grabbing" data-midx="${idx}"
+                       onmousedown="startDragMember(event, ${idx})"
+                       ontouchstart="startDragMember(event, ${idx})">
+                        <circle cx="${m.x}" cy="${m.y}" r="18" fill="${fill}" stroke="#faecc3" stroke-width="2.2"/>
+                        <text x="${m.x}" y="${m.y + 4}" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">${m.num}</text>
+                        <text x="${m.x}" y="${m.y + 30}" fill="#f2d98d" font-size="10" text-anchor="middle">${label}</text>
+                    </g>
+                `;
+            }).join('');
+
+            svg.innerHTML = `
+                <rect x="14" y="12" width="412" height="148" rx="12" fill="rgba(255,255,255,0.02)" stroke="rgba(226,186,84,0.35)" stroke-dasharray="6 4"/>
+                <text x="220" y="27" fill="rgba(255,255,255,0.35)" font-size="10" text-anchor="middle">舞台後方</text>
+                ${nodesHtml}
+                <line x1="40" y1="168" x2="400" y2="168" stroke="#e2ba54" stroke-width="2.5"/>
+                <text x="220" y="183" fill="#e2ba54" font-size="12" font-weight="bold" text-anchor="middle">▲ （觀眾） ▲</text>
+            `;
+        }
+
+        let dragMoved = false;
+        function startDragMember(e, idx) {
+            e.stopPropagation();
+            state.draggingMemberIdx = idx;
+            dragMoved = false;
+        }
+
+        function handleSvgPointerMove(e) {
+            if (state.draggingMemberIdx === null) return;
+            const svg = document.getElementById('formationSvg');
+            if (!svg) return;
+            const rect = svg.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const sx = ((clientX - rect.left) / rect.width) * 440;
+            const sy = ((clientY - rect.top) / rect.height) * 190;
+
+            state.members[state.draggingMemberIdx].x = Math.max(36, Math.min(404, Math.round(sx)));
+            state.members[state.draggingMemberIdx].y = Math.max(34, Math.min(138, Math.round(sy)));
+            dragMoved = true;
+            renderFormationSvg();
+        }
+
+        function handleSvgPointerUp() {
+            if (state.draggingMemberIdx !== null) {
+                const idx = state.draggingMemberIdx;
+                state.draggingMemberIdx = null;
+                if (!dragMoved) {
+                    toggleMemberPosture(idx);
+                }
+            }
+        }
+
+        window.addEventListener('mousemove', handleSvgPointerMove);
+        window.addEventListener('mouseup', handleSvgPointerUp);
+        window.addEventListener('touchmove', handleSvgPointerMove, { passive: true });
+        window.addEventListener('touchend', handleSvgPointerUp);
+
+        /* =====================================================================
+         * 7. 🎬 動態舞者示範舞台渲染引擎（精準呈現六大芭蕾手位、Passé、Soutenu 與 Piqué）
+         * ===================================================================== */
+        const stageCanvas = document.getElementById('stageCanvas');
+        const sctx = stageCanvas.getContext('2d');
+
+        function resizeStageCanvas() {
+            if (!stageCanvas) return;
+            const rect = stageCanvas.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            stageCanvas.width = Math.round(rect.width * dpr);
+            stageCanvas.height = Math.round(rect.height * dpr);
+        }
+        window.addEventListener('resize', resizeStageCanvas);
+
+        // 六大基本手位幾何參數（包含三位：一手上、一手旁；四位：一手上、一手前）
+        const HAND_ARM_GEOM = {
+            '預備位': { left: { ex: 18, ey: 25, wx: 7, wy: 48 }, right: { ex: 18, ey: 25, wx: 7, wy: 48 } },
+            '一位手': { left: { ex: 26, ey: 10, wx: 8, wy: 18 }, right: { ex: 26, ey: 10, wx: 8, wy: 18 } },
+            '二位手': { left: { ex: 30, ey: 4, wx: 54, wy: 12 }, right: { ex: 30, ey: 4, wx: 54, wy: 12 } },
+            '三位手': { left: { ex: 25, ey: -22, wx: 7, wy: -42 }, right: { ex: 30, ey: 4, wx: 54, wy: 12 } }, // 一手上、一手旁
+            '四位手': { left: { ex: 25, ey: -22, wx: 7, wy: -42 }, right: { ex: 26, ey: 10, wx: 8, wy: 18 } }, // 一手上、一手前
+            '五位手': { left: { ex: 25, ey: -22, wx: 7, wy: -42 }, right: { ex: 25, ey: -22, wx: 7, wy: -42 } }
+        };
+
+        function lerp(a, b, t) {
+            return a + (b - a) * Math.max(0, Math.min(1, t));
+        }
+
+        function blendArm(a1, a2, t) {
+            return {
+                ex: lerp(a1.ex, a2.ex, t),
+                ey: lerp(a1.ey, a2.ey, t),
+                wx: lerp(a1.wx, a2.wx, t),
+                wy: lerp(a1.wy, a2.wy, t)
+            };
+        }
+
+        function drawBalletDancer(ctx, cx, groundY, scale, cfg) {
+            ctx.save();
+            ctx.translate(cx, groundY);
+            ctx.scale(scale, scale);
+
+            const isKneel = cfg.kneel === true;
+            const hipY = isKneel ? -64 : -92;
+            const torsoH = 56;
+            const shY = hipY - torsoH;
+            const headY = shY - 19;
+
+            // 舞台投影
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+            ctx.beginPath();
+            ctx.ellipse(0, 4, 34, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 轉圈光環特效
+            if (cfg.spinGlow) {
+                ctx.strokeStyle = cfg.spinColor || '#fbbf24';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([7, 5]);
+                ctx.beginPath();
+                ctx.ellipse(0, 2, 38, 10, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // 雙腿繪製
+            const drawLeg = (legType, isLeft) => {
+                const side = isLeft ? -1 : 1;
+                const hipX = side * 9;
+                ctx.strokeStyle = (legType === 'passe' || legType === 'side_high') ? '#f472b6' : '#faf5ee';
+                ctx.lineWidth = 7.5;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                if (isKneel) {
+                    ctx.beginPath();
+                    if (isLeft) {
+                        ctx.moveTo(hipX, hipY);
+                        ctx.lineTo(hipX - 18, hipY + 22);
+                        ctx.lineTo(hipX - 18, 0);
+                    } else {
+                        ctx.moveTo(hipX, hipY);
+                        ctx.lineTo(hipX + 20, hipY + 12);
+                        ctx.lineTo(hipX + 12, 0);
+                    }
+                    ctx.stroke();
+                } else if (legType === 'passe') {
+                    const kneeX = hipX + side * 34;
+                    const kneeY = hipY + 26;
+                    const footX = -side * 5;
+                    const footY = hipY + 46;
+                    ctx.beginPath();
+                    ctx.moveTo(hipX, hipY);
+                    ctx.lineTo(kneeX, kneeY);
+                    ctx.lineTo(footX, footY);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f472b6';
+                    ctx.beginPath();
+                    ctx.arc(footX, footY, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (legType === 'side_high') {
+                    const ang = 0.68 * side;
+                    const footX = hipX + Math.sin(ang) * 92;
+                    const footY = hipY + Math.cos(ang) * 92;
+                    ctx.beginPath();
+                    ctx.moveTo(hipX, hipY);
+                    ctx.lineTo(footX, footY);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(footX + side * 3, footY, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    const footX = hipX + side * 4;
+                    ctx.beginPath();
+                    ctx.moveTo(hipX, hipY);
+                    ctx.lineTo(footX, 0);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#e2ba54';
+                    ctx.beginPath();
+                    ctx.arc(footX + side * 4, -1, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            };
+
+            drawLeg(cfg.leftLeg || 'stand', true);
+            drawLeg(cfg.rightLeg || 'stand', false);
+
+            // 士兵紅衣上身
+            ctx.fillStyle = '#9c2036';
+            ctx.strokeStyle = '#e2ba54';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(-15, shY);
+            ctx.lineTo(15, shY);
+            ctx.lineTo(11, hipY);
+            ctx.lineTo(-11, hipY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 金色交叉背帶
+            ctx.strokeStyle = '#faecc3';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-13, shY + 3);
+            ctx.lineTo(10, hipY - 4);
+            ctx.moveTo(13, shY + 3);
+            ctx.lineTo(-10, hipY - 4);
+            ctx.stroke();
+
+            // 頭部與頭看方向
+            const headShiftX = cfg.headDir === '看左邊' ? -4 : (cfg.headDir === '看右邊' ? 4 : 0);
+            const headShiftY = cfg.headDir === '看斜上方' ? -2 : 0;
+
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath();
+            ctx.arc(headShiftX, headY + headShiftY, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 眼神方向
+            ctx.fillStyle = '#1a1016';
+            ctx.beginPath();
+            ctx.arc(headShiftX - 4, headY + headShiftY - 1, 1.7, 0, Math.PI * 2);
+            ctx.arc(headShiftX + 4, headY + headShiftY - 1, 1.7, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 士兵高帽
+            ctx.fillStyle = '#18243c';
+            ctx.strokeStyle = '#e2ba54';
+            ctx.lineWidth = 2;
+            ctx.fillRect(headShiftX - 10, headY + headShiftY - 26, 20, 15);
+            ctx.strokeRect(headShiftX - 10, headY + headShiftY - 26, 20, 15);
+            ctx.fillStyle = '#e2ba54';
+            ctx.beginPath();
+            ctx.arc(headShiftX, headY + headShiftY - 29, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 雙臂圓弧
+            const arms = cfg.arms || HAND_ARM_GEOM['預備位'];
+            const drawArm = (a, isLeft) => {
+                const side = isLeft ? -1 : 1;
+                const sx = side * 15;
+                const sy = shY + 4;
+                const ex = sx + a.ex * side;
+                const ey = sy + a.ey;
+                const wx = sx + a.wx * side;
+                const wy = sy + a.wy;
+
+                ctx.strokeStyle = '#e2ba54';
+                ctx.lineWidth = 6.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(sx, sy);
+                ctx.quadraticCurveTo(ex, ey, wx, wy);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fff3cc';
+                ctx.beginPath();
+                ctx.arc(wx, wy, 3.8, 0, Math.PI * 2);
+                ctx.fill();
+            };
+
+            drawArm(arms.left, true);
+            drawArm(arms.right, false);
+
+            // 頭頂號碼牌（轉圈段落顯示）
+            if (cfg.tagLabel) {
+                ctx.fillStyle = cfg.spinGlow ? '#fde047' : '#faecc3';
+                ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(cfg.tagLabel, 0, headY - 38);
+            }
+
+            ctx.restore();
+        }
+
+        function renderStageLoop(timestamp) {
+            if (!stageCanvas) return;
+            if (!state.lastFrameTs) state.lastFrameTs = timestamp;
+            const dt = (timestamp - state.lastFrameTs) / 1000;
+            state.lastFrameTs = timestamp;
+
+            const w = stageCanvas.width;
+            const h = stageCanvas.height;
+            if (w <= 0 || h <= 0) {
+                requestAnimationFrame(renderStageLoop);
+                return;
+            }
+
+            if (state.isPlaying && state.lockedBeatIdx === null) {
+                const beatsPerSec = 2.0 * state.speedMultiplier;
+                state.beatPhase += dt * beatsPerSec;
+
+                if (state.beatPhase >= 8) {
+                    state.beatPhase %= 8;
+                    if (state.fullRunMode) {
+                        const nextIdx = (state.activeStage + 1) % EXAM_STAGES.length;
+                        selectStageSection(nextIdx, true);
+                    }
+                }
+            }
+
+            const beatFloat = state.beatPhase;
+            const beatNum = Math.floor(beatFloat) + 1; // 1..8
+            const pairIdx = Math.floor(beatFloat / 2); // 0..3
+            const subT = Math.min(1, (beatFloat % 2) * 2.5);
+
+            // 觸發節拍音樂（內建合成版）
+            const wholeBeatCounter = Math.floor(beatFloat);
+            if (state.isPlaying && state.lockedBeatIdx === null && wholeBeatCounter !== state.lastAudioBeat) {
+                state.lastAudioBeat = wholeBeatCounter;
+                triggerBeatSound(wholeBeatCounter);
+            }
+
+            if (state.lockedBeatIdx === null) {
+                highlightBeatCard(pairIdx);
+            }
+
+            // 1. 舞台背景與木地板
+            const bgGrad = sctx.createRadialGradient(w * 0.5, h * 0.25, w * 0.05, w * 0.5, h * 0.5, w * 0.75);
+            bgGrad.addColorStop(0, '#3d1c2f');
+            bgGrad.addColorStop(0.65, '#1d0f18');
+            bgGrad.addColorStop(1, '#0c060a');
+            sctx.fillStyle = bgGrad;
+            sctx.fillRect(0, 0, w, h);
+
+            const groundY = h * 0.83;
+            sctx.fillStyle = 'rgba(226, 186, 84, 0.14)';
+            sctx.fillRect(0, groundY, w, h - groundY);
+            sctx.strokeStyle = 'rgba(226, 186, 84, 0.45)';
+            sctx.lineWidth = 2;
+            sctx.beginPath();
+            sctx.moveTo(0, groundY);
+            sctx.lineTo(w, groundY);
+            sctx.stroke();
+
+            const st = state.activeStage;
+            const s = Math.min(w / 460, h / 280);
+            let liveCueText = '';
+
+            if (st === 0) {
+                // 預備姿勢（展示前排跪姿、後排站姿）
+                drawBalletDancer(sctx, w * 0.35, groundY, s * 1.0, {
+                    kneel: true,
+                    arms: HAND_ARM_GEOM['預備位'],
+                    headDir: '看正面',
+                    tagLabel: '跪姿號碼'
+                });
+                drawBalletDancer(sctx, w * 0.65, groundY, s * 1.0, {
+                    kneel: false,
+                    arms: HAND_ARM_GEOM['預備位'],
+                    headDir: '看正面',
+                    tagLabel: '站姿號碼'
+                });
+                liveCueText = `預備姿勢（第 ${beatNum} 拍）：挺拔微笑、上手臂架起`;
+            } else if (st === 1 || st === 3) {
+                // Part 1 手部運行（每 2 拍一個）
+                const curStep = state.part1Steps[pairIdx] || state.part1Steps[0];
+                const prevStep = pairIdx > 0 ? state.part1Steps[pairIdx - 1] : curStep;
+                const gCur = HAND_ARM_GEOM[curStep.hand] || HAND_ARM_GEOM['一位手'];
+                const gPrev = HAND_ARM_GEOM[prevStep.hand] || gCur;
+
+                const blended = {
+                    left: blendArm(gPrev.left, gCur.left, subT),
+                    right: blendArm(gPrev.right, gCur.right, subT)
+                };
+
+                drawBalletDancer(sctx, w * 0.5, groundY, s * 1.12, {
+                    kneel: false,
+                    arms: blended,
+                    headDir: curStep.head,
+                    tagLabel: `${curStep.hand}（${curStep.head}）`
+                });
+                const repLabel = st === 3 ? '【第2次重複】' : '';
+                liveCueText = `${repLabel}第 ${beatNum} 拍：${curStep.hand}・頭${curStep.head}`;
+            } else if (st === 2 || st === 4) {
+                // Part 2 腿部動作：1-2右Passé, 3-4右旁舉+五位手, 5-6左Passé, 7-8左旁舉+五位手
+                let leftLeg = 'stand';
+                let rightLeg = 'stand';
+                let arms = HAND_ARM_GEOM['一位手'];
+                let cue = '';
+
+                if (pairIdx === 0) {
+                    rightLeg = 'passe';
+                    arms = HAND_ARM_GEOM['一位手'];
+                    cue = '1–2 拍：右腳 Passé（腳尖貼膝蓋）';
+                } else if (pairIdx === 1) {
+                    rightLeg = 'side_high';
+                    arms = HAND_ARM_GEOM['五位手'];
+                    cue = '3–4 拍：右腳旁舉 À La Seconde ＋ 手上五位！';
+                } else if (pairIdx === 2) {
+                    leftLeg = 'passe';
+                    arms = HAND_ARM_GEOM['一位手'];
+                    cue = '5–6 拍：左腳 Passé（換邊屈膝）';
+                } else {
+                    leftLeg = 'side_high';
+                    arms = HAND_ARM_GEOM['五位手'];
+                    cue = '7–8 拍：左腳旁舉 À La Seconde ＋ 手上五位！';
+                }
+
+                drawBalletDancer(sctx, w * 0.5, groundY, s * 1.12, {
+                    kneel: false,
+                    leftLeg,
+                    rightLeg,
+                    arms,
+                    headDir: '看正面'
+                });
+                const repLabel = st === 4 ? '【第2次重複】' : '';
+                liveCueText = `${repLabel}第 ${beatNum} 拍｜${cue}`;
+            } else {
+                // Part 3（st === 5 或 6）：1–4 拍 Soutenu 1拍轉1個；5–8 拍 Piqué turns 轉4圈位移換位
+                const sOrder = state.soutenuOrder.split(',');
+                const positionsX = [w * 0.20, w * 0.40, w * 0.60, w * 0.80];
+
+                if (beatNum <= 4) {
+                    // 1–4 拍 Soutenu：第 beatNum 拍輪到 sOrder[beatNum - 1] 原地轉圈
+                    const activeNum = sOrder[beatNum - 1];
+                    positionsX.forEach((px, i) => {
+                        const numStr = sOrder[i];
+                        const isTurningNow = (numStr === activeNum);
+                        drawBalletDancer(sctx, px, groundY, s * 0.92, {
+                            kneel: false,
+                            arms: isTurningNow ? HAND_ARM_GEOM['五位手'] : HAND_ARM_GEOM['一位手'],
+                            spinGlow: isTurningNow,
+                            spinColor: '#fbbf24',
+                            tagLabel: isTurningNow ? `🔄 ${numStr}號轉!` : `${numStr}號`
+                        });
+                    });
+                    liveCueText = `第 ${beatNum} 拍 Soutenu：輪到【${activeNum} 號】原地轉一圈（1拍轉1個）`;
+                } else {
+                    // 5–8 拍 Piqué turns：全員吸腿（Passé）轉 4 次並位移到下一個人的位置
+                    const shiftProgress = (beatNum - 4) / 4; // 0.25 -> 1.0
+                    positionsX.forEach((px, i) => {
+                        const numStr = sOrder[i];
+                        const nextPx = positionsX[(i + 1) % 4];
+                        const curX = lerp(px, nextPx, shiftProgress);
+                        drawBalletDancer(sctx, curX, groundY, s * 0.92, {
+                            kneel: false,
+                            rightLeg: 'passe',
+                            arms: HAND_ARM_GEOM['一位手'],
+                            spinGlow: true,
+                            spinColor: '#38bdf8',
+                            tagLabel: `🌀 ${numStr}號換位`
+                        });
+                    });
+                    liveCueText = `第 ${beatNum} 拍 Piqué turns（第 ${beatNum - 4}/4 圈）：腳吸起來轉圈位移到下一位！`;
+                }
+            }
+
+            // 頂部即時節拍與口令字幕條
+            sctx.fillStyle = 'rgba(15, 9, 13, 0.86)';
+            sctx.fillRect(0, 0, w, 36);
+
+            sctx.fillStyle = (beatNum === 1 || beatNum === 5) ? '#9c2036' : '#e2ba54';
+            sctx.beginPath();
+            sctx.roundRect(10, 6, 66, 24, 10);
+            sctx.fill();
+
+            sctx.fillStyle = (beatNum === 1 || beatNum === 5) ? '#ffffff' : '#0f090d';
+            sctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            sctx.textAlign = 'center';
+            sctx.fillText(`第 ${beatNum} 拍`, 43, 22);
+
+            sctx.fillStyle = '#faecc3';
+            sctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+            sctx.textAlign = 'left';
+            sctx.fillText(liveCueText, 86, 23, w - 96);
+
+            requestAnimationFrame(renderStageLoop);
+        }
+
+        /* =====================================================================
+         * 8. 一鍵匯出小組測驗流程圖解單 PNG
+         * ===================================================================== */
+        let exportBlobUrl = null;
+        function closeExportModal() {
+            document.getElementById('exportModal').classList.add('hidden');
+        }
+
+        function exportExamSheetPng() {
+            const c = document.createElement('canvas');
+            c.width = 1800;
+            c.height = 1220;
+            const g = c.getContext('2d');
+
+            // 深色劇院質感底色
+            const bg = g.createLinearGradient(0, 0, 1800, 1220);
+            bg.addColorStop(0, '#1e1119');
+            bg.addColorStop(1, '#10090d');
+            g.fillStyle = bg;
+            g.fillRect(0, 0, 1800, 1220);
+
+            g.strokeStyle = '#e2ba54';
+            g.lineWidth = 6;
+            g.strokeRect(24, 24, 1752, 1172);
+
+            // 標題與班級組別
+            g.fillStyle = '#e2ba54';
+            g.font = 'bold 42px "Noto Serif TC", serif';
+            g.fillText('💂‍♂️ 《胡桃鉗》士兵進行曲｜芭蕾小組測驗流程圖解單', 60, 88);
+
+            const clsStr = state.className || '＿＿＿';
+            const grpStr = state.groupName || '＿＿＿';
+            g.fillStyle = '#ffffff';
+            g.font = 'bold 26px "Noto Sans TC", sans-serif';
+            g.fillText(`班級：${clsStr}　｜　組別：${grpStr}`, 60, 138);
+
+            // 組員 1~6 號預備姿勢列
+            const mSummary = state.members.map(m => `${m.num}號${m.name ? '(' + m.name + ')' : ''}:${m.posture === 'kneel' ? '跪' : '站'}`).join('　');
+            g.fillStyle = '#faecc3';
+            g.font = '22px "Noto Sans TC", sans-serif';
+            g.fillText(`預備姿勢分工：${mSummary}`, 60, 180);
+
+            // 左欄：Part 1 ~ Part 3 完整動作流程
+            g.fillStyle = 'rgba(255,255,255,0.04)';
+            g.fillRect(60, 210, 980, 740);
+            g.strokeStyle = 'rgba(226,186,84,0.45)';
+            g.lineWidth = 2;
+            g.strokeRect(60, 210, 980, 740);
+
+            g.fillStyle = '#e2ba54';
+            g.font = 'bold 26px "Noto Serif TC", serif';
+            g.fillText('📋 測驗全流程順序（共 7 個八拍）', 88, 256);
+
+            const p1Str = state.part1Steps.map((s, i) => `[${i * 2 + 1}-${i * 2 + 2}拍] ${s.hand}(${s.head})`).join(' → ');
+            const lines = [
+                { title: '1. 預備姿勢（前奏定格）', body: '跪姿號碼單膝跪地、站姿號碼站穩第一位置，上手臂架起微笑亮相。' },
+                { title: '2. Part 1 手部運行（1×8拍）', body: p1Str },
+                { title: '3. Part 2 腿部動作（1×8拍）', body: '1-2拍右Passé → 3-4拍右旁舉(手上五位) → 5-6拍左Passé → 7-8拍左旁舉(手上五位)' },
+                { title: '4. 整組重複一次（Part 1 ＋ Part 2）', body: '回到 Part 1 手部運行（1×8拍）＋ Part 2 腿部動作（1×8拍）完整再做一次！' },
+                { title: '5. Part 3 轉圈組合（1×8拍，重複兩次）', body: `1-4拍 Soutenu 1拍轉1個（順序：${state.soutenuOrder} 號）＋ 5-8拍 Piqué turns 轉4次位移換位，整組 8 拍再重複一次！` }
+            ];
+
+            let curY = 305;
+            lines.forEach(item => {
+                g.fillStyle = '#fde68a';
+                g.font = 'bold 22px "Noto Sans TC", sans-serif';
+                g.fillText(item.title, 88, curY);
+                curY += 32;
+                g.fillStyle = '#e7e5e4';
+                g.font = '20px "Noto Sans TC", sans-serif';
+                g.fillText(item.body, 108, curY, 905);
+                curY += 56;
+            });
+
+            // 右欄：舞台隊形圖（觀眾席在下方）
+            g.fillStyle = 'rgba(255,255,255,0.04)';
+            g.fillRect(1070, 210, 670, 440);
+            g.strokeStyle = 'rgba(226,186,84,0.45)';
+            g.strokeRect(1070, 210, 670, 440);
+
+            g.fillStyle = '#e2ba54';
+            g.font = 'bold 26px "Noto Serif TC", serif';
+            g.fillText('📐 小組舞台隊形（粉紅=跪姿 / 藍色=站姿）', 1098, 256);
+
+            const stageX = 1105, stageY = 280, stageW = 600, stageH = 295;
+            g.strokeStyle = 'rgba(255,255,255,0.25)';
+            g.strokeRect(stageX, stageY, stageW, stageH);
+
+            state.members.forEach(m => {
+                const cx = stageX + (m.x / 440) * stageW;
+                const cy = stageY + (m.y / 190) * stageH;
+                g.fillStyle = m.posture === 'kneel' ? '#db2777' : '#0284c7';
+                g.beginPath();
+                g.arc(cx, cy, 24, 0, Math.PI * 2);
+                g.fill();
+                g.strokeStyle = '#faecc3';
+                g.lineWidth = 2.5;
+                g.stroke();
+
+                g.fillStyle = '#ffffff';
+                g.font = 'bold 18px "Noto Sans TC", sans-serif';
+                g.textAlign = 'center';
+                g.fillText(String(m.num), cx, cy + 6);
+                if (m.name) {
+                    g.fillStyle = '#faecc3';
+                    g.font = '15px "Noto Sans TC", sans-serif';
+                    g.fillText(m.name, cx, cy + 40);
+                }
+                g.textAlign = 'left';
+            });
+
+            g.fillStyle = '#e2ba54';
+            g.font = 'bold 24px "Noto Sans TC", sans-serif';
+            g.textAlign = 'center';
+            g.fillText('▲ （觀眾） ▲', stageX + stageW / 2, stageY + stageH + 42);
+            g.textAlign = 'left';
+
+            // 右下：五大評量向度自檢
+            g.fillStyle = 'rgba(255,255,255,0.04)';
+            g.fillRect(1070, 675, 670, 275);
+            g.strokeStyle = 'rgba(226,186,84,0.45)';
+            g.strokeRect(1070, 675, 670, 275);
+
+            g.fillStyle = '#e2ba54';
+            g.font = 'bold 24px "Noto Serif TC", serif';
+            g.fillText('✅ 考前五大評量向度自主檢核', 1098, 720);
+
+            let chkY = 762;
+            SELF_CHECK_ITEMS.forEach(it => {
+                const mark = state.selfChecks[it.id] ? '☑' : '☐';
+                g.fillStyle = '#ffffff';
+                g.font = '20px "Noto Sans TC", sans-serif';
+                g.fillText(`${mark} ${it.label}：${it.desc}`, 1098, chkY, 620);
+                chkY += 38;
+            });
+
+            // 底部老師暖心叮嚀橫幅
+            g.fillStyle = 'rgba(156, 32, 54, 0.35)';
+            g.fillRect(60, 980, 1680, 140);
+            g.strokeStyle = '#e2ba54';
+            g.strokeRect(60, 980, 1680, 140);
+
+            g.fillStyle = '#faecc3';
+            g.font = 'bold 22px "Noto Serif TC", serif';
+            g.fillText('💛 老師的舞台叮嚀：動作不標準老師不會扣分，我看重的是你放下刻板印象、遇到困難主動提出並盡力做到最好的學習態度！', 90, 1032, 1620);
+            g.fillStyle = '#fde047';
+            g.font = 'bold 22px "Noto Sans TC", sans-serif';
+            g.fillText('⚠️ 課堂鐵律：不可嘲笑任何一位用心表演的人（這是表藝課的大忌！）。', 90, 1082, 1620);
+
+            c.toBlob((blob) => {
+                if (exportBlobUrl) URL.revokeObjectURL(exportBlobUrl);
+                exportBlobUrl = URL.createObjectURL(blob);
+                document.getElementById('exportPreviewImg').src = exportBlobUrl;
+                const dl = document.getElementById('exportDownloadLink');
+                dl.href = exportBlobUrl;
+                dl.download = `士兵進行曲_小組測驗流程單_${state.groupName || '規劃單'}.png`;
+                document.getElementById('exportModal').classList.remove('hidden');
+            }, 'image/png');
+        }
+
+        /* =====================================================================
+         * 9. 頁面初始化
+         * ===================================================================== */
+        window.addEventListener('load', () => {
+            resizeStageCanvas();
+            renderMembersPlanner();
+            renderPart1Selectors();
+            renderFormationSvg();
+            renderSelfCheckList();
+            selectStageSection(0, false);
+            setSpeedMultiplier(0.75);
+            requestAnimationFrame(renderStageLoop);
+        });
+    </script>
+</body>
+</html>
